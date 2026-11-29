@@ -204,7 +204,7 @@ export function UpdateCheckerDialog({ open, onClose }: Props) {
         {!!decision.notes.length && <div className="mt-3">
           <p className="mb-1 text-[13px] font-medium">What’s New:</p>
           <ul className="space-y-1 text-[13px] leading-5 text-[#b7b9c8]">
-            {decision.notes.map((note, index) => <li key={`${index}-${note}`} className="flex gap-2"><span className="shrink-0">{index === 0 ? "🚀" : index === 1 ? "✨" : "🐛"}</span><span>{note}</span></li>}
+            {decision.notes.map((note, index) => <li key={`${index}-${note}`} className="flex gap-2"><span className="shrink-0">{index === 0 ? "🚀" : index === 1 ? "✨" : "🐛"}</span><span>{note}</span></li>)}
           </ul>
         </div>}
         {error && <p className="mt-3 text-xs text-rose-300">{error}</p>}
