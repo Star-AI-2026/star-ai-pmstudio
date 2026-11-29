@@ -1,7 +1,7 @@
 {
   "version": "3.6.21",
   "versionCode": 3621,
-  "downloadUrl": "https://github.com/Star-AI-2026/star-ai-android/releases/latest/download/Star-AI-Android.apk",
+  "downloadUrl": "https://github.com/Star-AI-2026/star-ai-android/releases/download/v3.6.21-android/Star-AI-3.6.21-release.apk",
   "releaseNotes": "Bug fixes and performance improvements",
   "mandatory": false
 }
