@@ -204,7 +204,7 @@ export function UpdateCheckerDialog({ open, onClose }: Props) {
         if (event.target === event.currentTarget && !mandatory && phase !== "downloading" && !closing) onClose();
       }}
     >
-      <div className={`glass update-checker-panel w-full max-w-lg rounded-3xl border border-white/15 p-5 shadow-glow sm:p-6${closing ? " update-checker-panel-exit" : ""}`}>
+      <div className={`update-checker-panel w-full max-w-lg rounded-3xl border border-[#343541] bg-[#1b1c24] p-5 text-[#f3f4fa] shadow-[0_24px_80px_rgba(0,0,0,0.55)] sm:p-6${closing ? " update-checker-panel-exit" : ""}`}>
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
@@ -212,44 +212,44 @@ export function UpdateCheckerDialog({ open, onClose }: Props) {
             </span>
             <div>
               <h2 id="update-checker-title" className="font-display text-lg font-semibold">{t("Check for Updates")}</h2>
-              <p className="text-xs text-muted-foreground">{t("Star-AI Desktop Update Center")}</p>
+              <p className="text-xs text-[#aeb1c2]">{t("Star-AI Desktop Update Center")}</p>
             </div>
           </div>
           {!mandatory && phase !== "downloading" && (
-            <button onClick={onClose} className="rounded-xl p-2 text-muted-foreground hover:bg-secondary hover:text-foreground" aria-label={t("Close")}>
+            <button onClick={onClose} className="rounded-xl p-2 text-[#aeb1c2] hover:bg-[#30313d] hover:text-white" aria-label={t("Close")}>
               <X className="h-4 w-4" />
             </button>
           )}
         </div>
 
-        <div className="mt-5 rounded-2xl border border-border/80 bg-background/30 p-4">
+        <div className="mt-5 rounded-2xl border border-[#383a47] bg-[#22232c] p-4">
           <div className="flex items-center justify-between gap-2">
             <p className="text-sm font-semibold">{t("Installed Version")}</p>
-            <span className="rounded-full bg-secondary px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+            <span className="rounded-full bg-[#30313d] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#aeb1c2]">
               {initial.status === "ready" ? t(initial.channel) : t("Desktop")}
             </span>
           </div>
           <p className="mt-1 text-2xl font-bold tabular-nums" dir="ltr">
             {initial.status === "ready" ? initial.version : initial.status === "loading" ? "Loading…" : "—"}
           </p>
-          <div className="mt-4 border-t border-border/70 pt-3">
+          <div className="mt-4 border-t border-[#3a3b48] pt-3">
             <p className="text-xs font-semibold">What's New in Your Installed Version</p>
             {initial.status === "loading" ? (
-              <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("Loading release notes…")}</p>
+              <p className="mt-2 flex items-center gap-2 text-xs text-[#aeb1c2]"><Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("Loading release notes…")}</p>
             ) : initial.status === "ready" && currentNotes.length ? (
-              <ul className="mt-2 max-h-36 space-y-1.5 overflow-y-auto text-left text-xs text-muted-foreground">
+              <ul className="mt-2 max-h-36 space-y-1.5 overflow-y-auto text-left text-xs text-[#aeb1c2]">
                 {currentNotes.map((note, index) => <li key={`${index}-${note}`} className="whitespace-pre-wrap">{note}</li>)}
               </ul>
             ) : initial.status === "ready" ? (
-              <p className="mt-2 text-xs text-muted-foreground">{t("Release notes for this installed version are not available in version history.")}</p>
+              <p className="mt-2 text-xs text-[#aeb1c2]">{t("Release notes for this installed version are not available in version history.")}</p>
             ) : (
-              <p className="mt-2 text-xs text-muted-foreground">{initial.message}</p>
+              <p className="mt-2 text-xs text-[#aeb1c2]">{initial.message}</p>
             )}
           </div>
         </div>
 
         {phase === "checking" && (
-          <div className="mt-5 flex items-center justify-center gap-2 rounded-2xl border border-border p-4 text-sm text-muted-foreground">
+          <div className="mt-5 flex items-center justify-center gap-2 rounded-2xl border border-[#383a47] bg-[#22232c] p-4 text-sm text-[#aeb1c2]">
             <Loader2 className="h-4 w-4 animate-spin text-primary" /> Checking
           </div>
         )}
@@ -264,15 +264,15 @@ export function UpdateCheckerDialog({ open, onClose }: Props) {
           <div className="mt-5 rounded-2xl border border-primary/30 bg-primary/5 p-4">
             <div className="flex items-center gap-2 font-semibold"><Sparkles className="h-4 w-4 text-primary" /> {decision.kind === "mandatory" ? t("Mandatory Update") : decision.targetChannel === "beta" ? t("New Beta Update") : t("Update Available")}</div>
             <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
-              <div><p className="text-muted-foreground">{t("Current")}</p><p className="mt-1 font-semibold" dir="ltr">{decision.current}</p></div>
-              <div><p className="text-muted-foreground">{t("New version")}</p><p className="mt-1 font-semibold" dir="ltr">{decision.target}</p></div>
-              <div><p className="text-muted-foreground">{t("Channel")}</p><p className="mt-1 font-semibold">{t(decision.targetChannel)}</p></div>
-              <div><p className="text-muted-foreground">{t("Update type")}</p><p className="mt-1 font-semibold">{decision.kind}</p></div>
+              <div><p className="text-[#aeb1c2]">{t("Current")}</p><p className="mt-1 font-semibold" dir="ltr">{decision.current}</p></div>
+              <div><p className="text-[#aeb1c2]">{t("New version")}</p><p className="mt-1 font-semibold" dir="ltr">{decision.target}</p></div>
+              <div><p className="text-[#aeb1c2]">{t("Channel")}</p><p className="mt-1 font-semibold">{t(decision.targetChannel)}</p></div>
+              <div><p className="text-[#aeb1c2]">{t("Update type")}</p><p className="mt-1 font-semibold">{decision.kind}</p></div>
             </div>
             {!!decision.notes.length && (
-              <div className="mt-4 border-t border-border/70 pt-3">
+              <div className="mt-4 border-t border-[#3a3b48] pt-3">
                 <p className="text-xs font-semibold">What's New in {decision.target}</p>
-                <ul className="mt-2 max-h-32 space-y-1 overflow-y-auto text-left text-xs text-muted-foreground">
+                <ul className="mt-2 max-h-32 space-y-1 overflow-y-auto text-left text-xs text-[#aeb1c2]">
                   {decision.notes.map((note, index) => <li key={`${index}-${note}`} className="whitespace-pre-wrap">{note}</li>)}
                 </ul>
               </div>
@@ -281,11 +281,11 @@ export function UpdateCheckerDialog({ open, onClose }: Props) {
         )}
 
         {phase === "downloading" && (
-          <div className="mt-5 rounded-2xl border border-border p-4">
+          <div className="mt-5 rounded-2xl border border-[#383a47] bg-[#22232c] p-4">
             <p className="flex items-center gap-2 text-sm font-semibold"><Download className="h-4 w-4 animate-pulse text-primary" /> {t("Downloading Update…")}</p>
-            <p className="mt-1 text-xs text-muted-foreground" dir="ltr">Star-AI {decision && decision.kind !== "none" ? decision.target : ""}</p>
+            <p className="mt-1 text-xs text-[#aeb1c2]" dir="ltr">Star-AI {decision && decision.kind !== "none" ? decision.target : ""}</p>
             <div className="mt-4 h-2 overflow-hidden rounded-full bg-secondary"><div className="h-full bg-brand-gradient transition-all" style={{ width: `${progress?.percent ?? 0}%` }} /></div>
-            <p className="mt-2 text-xs text-muted-foreground">{progress?.total ? `${progress.percent}% · ${mb(progress.received)} MB / ${mb(progress.total)} MB` : "Downloading…"}</p>
+            <p className="mt-2 text-xs text-[#aeb1c2]">{progress?.total ? `${progress.percent}% · ${mb(progress.received)} MB / ${mb(progress.total)} MB` : "Downloading…"}</p>
           </div>
         )}
 
@@ -300,11 +300,11 @@ export function UpdateCheckerDialog({ open, onClose }: Props) {
           {phase === "found" && decision && decision.kind !== "none" ? (
             <>
               <button onClick={() => void install()} className="inline-flex items-center gap-2 rounded-xl bg-brand-gradient px-4 py-2.5 text-xs font-semibold text-primary-foreground"><Download className="h-4 w-4" /> {t("Download & Install")}</button>
-              {!mandatory && <button onClick={onClose} className="rounded-xl border border-border px-4 py-2.5 text-xs font-medium hover:bg-secondary">{t("Later")}</button>}
+              {!mandatory && <button onClick={onClose} className="rounded-xl border border-[#414350] bg-[#252630] px-4 py-2.5 text-xs font-medium text-[#d6d7e1] hover:bg-[#30313d]">{t("Later")}</button>}
             </>
           ) : phase === "downloading" ? null : (
             <>
-              {!mandatory && <button onClick={onClose} className="rounded-xl border border-border px-4 py-2.5 text-xs font-medium hover:bg-secondary">{t("Close")}</button>}
+              {!mandatory && <button onClick={onClose} className="rounded-xl border border-[#414350] bg-[#252630] px-4 py-2.5 text-xs font-medium text-[#d6d7e1] hover:bg-[#30313d]">{t("Close")}</button>}
               <button onClick={() => void check()} disabled={phase === "checking" || initial.status === "loading" || initial.status === "unavailable"} className="inline-flex items-center gap-2 rounded-xl bg-brand-gradient px-4 py-2.5 text-xs font-semibold text-primary-foreground disabled:opacity-50">
                 {phase === "checking" ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
                 {phase === "checking" ? "Checking" : phase === "up-to-date" || phase === "error" ? "Check Again" : "Check"}
