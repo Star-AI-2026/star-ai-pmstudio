@@ -191,6 +191,32 @@ export function UpdateCheckerDialog({ open, onClose }: Props) {
   const currentNotes = initial.status === "ready" ? initial.notes : [];
   const mandatory = decision && decision.kind !== "none" && decision.kind === "mandatory";
 
+  // Compact screenshot-style update prompt; channel labels are not shown to users.
+  if (phase === "found" && decision && decision.kind !== "none") {
+    return <div role="dialog" aria-modal="true" aria-labelledby="update-checker-title" dir="ltr" lang="en" className="fixed inset-0 z-[75] flex items-center justify-center bg-black/70 p-3 backdrop-blur-sm">
+      <div className="w-full max-w-sm rounded-[26px] border border-[#454654] bg-[#22232b] px-6 py-6 text-[#f4f5fb] shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
+        <div className="mb-4 flex justify-center"><Sparkles className="h-8 w-8 text-[#8b83ff]" strokeWidth={1.8}/></div>
+        <h2 id="update-checker-title" className="text-center text-base font-semibold leading-6">A new Star-AI version is available.</h2>
+        <div className="mt-4 rounded-[22px] border border-[#454651] bg-[#282932] px-3 py-3 text-[13px] leading-6">
+          <p>Current version: <span className="font-medium tabular-nums">{decision.current}</span></p>
+          <p>New version: <span className="font-semibold tabular-nums">{decision.target}</span></p>
+        </div>
+        {!!decision.notes.length && <div className="mt-3">
+          <p className="mb-1 text-[13px] font-medium">What’s New:</p>
+          <ul className="space-y-1 text-[13px] leading-5 text-[#b7b9c8]">
+            {decision.notes.map((note, index) => <li key={`${index}-${note}`} className="flex gap-2"><span className="shrink-0">{index === 0 ? "🚀" : index === 1 ? "✨" : "🐛"}</span><span>{note}</span></li>}
+          </ul>
+        </div>}
+        {error && <p className="mt-3 text-xs text-rose-300">{error}</p>}
+        {phase === "downloading" && <div className="mt-3 text-xs text-[#b7b9c8]">Downloading update… {progress?.percent ?? 0}%</div>}
+        <div className="mt-5 flex gap-2">
+          <button onClick={() => void install()} disabled={phase === "downloading"} className="flex-1 rounded-full bg-gradient-to-r from-[#7d82ff] to-[#08b9e9] px-4 py-3 text-sm font-semibold text-white disabled:opacity-60">Update</button>
+          {!mandatory && <button onClick={onClose} className="flex-1 rounded-full border border-[#454651] bg-[#292a33] px-4 py-3 text-sm font-medium text-[#d2d3df] hover:bg-[#343540]">Later</button>}
+        </div>
+      </div>
+    </div>;
+  }
+
   return (
     <div
       role="dialog"
@@ -262,7 +288,7 @@ export function UpdateCheckerDialog({ open, onClose }: Props) {
 
         {phase === "found" && decision && decision.kind !== "none" && (
           <div className="mt-5 rounded-2xl border border-primary/30 bg-primary/5 p-4">
-            <div className="flex items-center gap-2 font-semibold"><Sparkles className="h-4 w-4 text-primary" /> {decision.kind === "mandatory" ? t("Mandatory Update") : decision.targetChannel === "beta" ? t("New Beta Update") : t("Update Available")}</div>
+            <div className="flex items-center gap-2 font-semibold"><Sparkles className="h-4 w-4 text-primary" /> {decision.kind === "mandatory" ? t("Mandatory Update") : t("Update Available")}</div>
             <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
               <div><p className="text-[#aeb1c2]">{t("Current")}</p><p className="mt-1 font-semibold" dir="ltr">{decision.current}</p></div>
               <div><p className="text-[#aeb1c2]">{t("New version")}</p><p className="mt-1 font-semibold" dir="ltr">{decision.target}</p></div>
