@@ -3,5 +3,5 @@
   "versionCode": 3625,
   "downloadUrl": "https://github.com/Star-AI-2026/star-ai-pmstudio/releases/download/v3.301.100-beta/Star-AI-3.6.25-release.apk",
   "releaseNotes": "Bug fix and performance improvements",
-  "mandatory": false
+  "mandatory": true
 }
