@@ -2,12 +2,14 @@
   "version": "3.304.0",
   "versionCode": 33040,
   "downloadUrl": "https://github.com/Star-AI-2026/star-ai-pmstudio/releases/download/v3.304.0/Star-AI-3.304.0-release.apk",
-  "releaseNotes": "🚀 What's New in 3.304.0",
-      "",
-      "🖼️ Image Generation",
-      "- 🎨 Fixed image generation issues.",
-      "- ✨ Improved image creation.",
-      "",
-      "🌟 Enjoy Star-AI!",
+  "releaseNotes": [
+  "🚀 What's New in 3.304.0",
+  "",
+  "🖼️ Image Generation",
+  "🎯 Fixed image generation issues.",
+  "✨ Improved image creation.",
+  "",
+  "🌟 Enjoy Star-AI!"
+],
   "mandatory": true
 }
