@@ -297,14 +297,6 @@ function AuthScreen() {
               </button>
             </form>
 
-            {view === "signin" && (
-              <button
-                onClick={() => setView("forgot")}
-                className="mt-2 w-full text-xs text-muted-foreground hover:text-foreground"
-              >
-                Forgot password?
-              </button>
-            )}
 
             
           </>
@@ -312,4 +304,4 @@ function AuthScreen() {
       </div>
     </div>
   );
-}
+              }
