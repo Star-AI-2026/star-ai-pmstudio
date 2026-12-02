@@ -64,7 +64,7 @@
     }
   },
   "policies": {
-    "stableToStable": "mandatory",
+    "stableToStable": "optional",
     "stableToBeta": "disabled",
     "betaToBeta": "optional",
     "betaToStable": "mandatory"
