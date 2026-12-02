@@ -1,25 +1,49 @@
 {
   "stable": {
-    "version": "3.304.0",
+    "version": "3.305.0",
     "minimumVersion": "1.4.0",
     "releaseNotes": [
-      "🚀 What's New in 3.304.0",
+      "🚀 What's New in 3.305.0",
       "",
-      "🖼️ Image Generation",
-      "- 🎨 Fixed image generation issues.",
-      "- ✨ Improved image creation.",
+      "🎨 UI & Liquid Glass",
       "",
-      "🌟 Enjoy Star-AI!"
+      "- 💎 Improved the Glass effect on the advertising card.",
+      "- 🌫️ Synchronized blur, transparency, shadows, and visual effects.",
+      "- 🔄 Improved visual consistency between Old and New interfaces.",
+      "- ✨ Enhanced the overall appearance and UI experience.",
+      "",
+      "🔄 Update Dialog",
+      "",
+      "- 🪟 Improved the update dialog layout and responsiveness.",
+      "- 📜 Added independent scrolling for the What's New section.",
+      "- 📝 Improved support for long text, multiple lines, and emojis.",
+      "- 💎 Preserved the Liquid Glass appearance.",
+      "",
+      "🌐 Language & Localization",
+      "",
+      "- 🇸🇦 Added Arabic language support.",
+      "- 🇮🇷 Fixed Persian and English text mixing in the interface.",
+      "- 🔄 Improved language consistency across the application.",
+      "- 📝 Improved text direction and RTL support for Persian and Arabic.",
+      "- ✨ Enhanced multilingual user experience.",
+      "",
+      "⚡ More Improvements",
+      "",
+      "- 🚀 Improved overall responsiveness.",
+      "- 🐛 Fixed UI bugs and improved stability.",
+      "- 🔧 Various interface and user experience improvements.",
+      "",
+      "🌟 Enjoy Star-AI 3.305.0!"
     ],
     "setup": {
-      "downloadUrl": "https://github.com/Star-AI-2026/star-ai-pmstudio/releases/download/v3.304.0/Star-AI-Setup-3.304.0.exe",
-      "fileName": "Star-AI-Setup-3.304.0.exe",
-      "sha256": "d18d840aff43feec09fd92bbe822710f1cb3e0d92b526e962d4cf5ad06095552"
+      "sha256": "8dab42aded46d9c122169aee623c8a04f587a7b1665b67e695a77107af49559a",
+      "fileName": "Star-AI-Setup-3.305.0.exe",
+      "downloadUrl": "https://github.com/Star-AI-2026/star-ai-pmstudio/releases/download/v3.305.0/Star-AI-Setup-3.305.0.exe"
     },
     "delta": {
-      "downloadUrl": "https://github.com/Star-AI-2026/star-ai-pmstudio/releases/download/v3.304.0/Star-AI-Update-3.304.0.exe",
-      "fileName": "Star-AI-Update-3.304.0.exe",
-      "sha256": "908c40a1ef4a97c04f409c36267a797a6b1ca2f540f82c9252f22f90458edd32"
+      "sha256": "d63deec794c917e6db30d6357c3b44d80f6364b28f709e8d905fcede01556e45",
+      "fileName": "Star-AI-Update-3.305.0.exe",
+      "downloadUrl": "https://github.com/Star-AI-2026/star-ai-pmstudio/releases/download/v3.305.0/Star-AI-Update-3.305.0.exe"
     }
   },
   "beta": {
