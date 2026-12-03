@@ -25,6 +25,30 @@ export function ChatView({ onOpenSidebar }: { onOpenSidebar: () => void }) {
   const [updateAvailableVersion, setUpdateAvailableVersion] = useState<string | null>(null);
   const [cachedUpdateDecision, setCachedUpdateDecision] = useState<UpdateDecision | null>(null);
 
+
+  useEffect(() => {
+    const handleDetected = (event: Event) => {
+      const decision = (event as CustomEvent<{ decision: UpdateDecision }>).detail?.decision;
+      if (!decision) return;
+      setCachedUpdateDecision(decision);
+      setUpdateAvailableVersion(decision.kind === "none" ? null : decision.target);
+    };
+    const handleOpenDialog = (event: Event) => {
+      const decision = (event as CustomEvent<{ decision: UpdateDecision }>).detail?.decision;
+      if (decision) {
+        setCachedUpdateDecision(decision);
+        setUpdateAvailableVersion(decision.kind === "none" ? null : decision.target);
+      }
+      setUpdateCheckerOpen(true);
+    };
+    window.addEventListener("star-ai:update-detected", handleDetected);
+    window.addEventListener("star-ai:open-update-dialog", handleOpenDialog);
+    return () => {
+      window.removeEventListener("star-ai:update-detected", handleDetected);
+      window.removeEventListener("star-ai:open-update-dialog", handleOpenDialog);
+    };
+  }, []);
+
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [active?.messages.length, active?.messages[active.messages.length - 1]?.content]);
