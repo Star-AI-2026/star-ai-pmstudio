@@ -34,6 +34,7 @@ export function ChatView({ onOpenSidebar }: { onOpenSidebar: () => void }) {
       const detail = (event as CustomEvent<{ decision?: UpdateDecision }>).detail;
       if (detail?.decision) {
         setCachedUpdateDecision(detail.decision);
+        setUpdateAvailableVersion(detail.decision.kind === "none" ? null : detail.decision.target);
       } else {
         setAutoCheckToken((token) => token + 1);
       }
