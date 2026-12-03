@@ -28,8 +28,14 @@ export function ChatView({ onOpenSidebar }: { onOpenSidebar: () => void }) {
   const [cachedUpdateDecision, setCachedUpdateDecision] = useState<UpdateDecision | null>(null);
   const [autoCheckToken, setAutoCheckToken] = useState(0);
 
-  // The Electron update watcher opens the React update dialog through this event.
+  // Keep the latest automatic/manual update result in React state so Later never loses it.
   useEffect(() => {
+    const updateDetected = (event: Event) => {
+      const detail = (event as CustomEvent<{ decision?: UpdateDecision }>).detail;
+      if (!detail?.decision) return;
+      setCachedUpdateDecision(detail.decision);
+      setUpdateAvailableVersion(detail.decision.kind === "none" ? null : detail.decision.target);
+    };
     const openUpdateDialog = (event: Event) => {
       const detail = (event as CustomEvent<{ decision?: UpdateDecision }>).detail;
       if (detail?.decision) {
@@ -40,8 +46,12 @@ export function ChatView({ onOpenSidebar }: { onOpenSidebar: () => void }) {
       }
       setUpdateCheckerOpen(true);
     };
+    window.addEventListener("star-ai:update-detected", updateDetected);
     window.addEventListener("star-ai:open-update-dialog", openUpdateDialog);
-    return () => window.removeEventListener("star-ai:open-update-dialog", openUpdateDialog);
+    return () => {
+      window.removeEventListener("star-ai:update-detected", updateDetected);
+      window.removeEventListener("star-ai:open-update-dialog", openUpdateDialog);
+    };
   }, []);
 
   // Windows desktop: check the live release policy at launch and every five minutes.
