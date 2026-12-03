@@ -12,6 +12,8 @@ import { MODE_MAP } from "@/lib/ai/modes";
 import { VERSIONS } from "@/lib/ai/versions";
 import { exportConversation } from "@/lib/star/export";
 import { useStar } from "@/lib/star/store";
+import { getDesktopBridge, versionJsonUrl } from "@/lib/desktop/bridge";
+import { detectChannel, evaluatePolicy, normalizePolicy } from "@/lib/desktop/policy";
 import { useI18n } from "@/lib/star/i18n";
 
 export function ChatView({ onOpenSidebar }: { onOpenSidebar: () => void }) {
@@ -22,6 +24,56 @@ export function ChatView({ onOpenSidebar }: { onOpenSidebar: () => void }) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const [exportOpen, setExportOpen] = useState(false);
   const [updateCheckerOpen, setUpdateCheckerOpen] = useState(false);
+  const [updateAvailableVersion, setUpdateAvailableVersion] = useState<string | null>(null);
+  const [autoCheckToken, setAutoCheckToken] = useState(0);
+
+  // Windows desktop: check the live release policy at launch and every five minutes.
+  useEffect(() => {
+    const bridge = getDesktopBridge();
+    if (!bridge) return;
+    let active = true;
+    let checking = false;
+    const checkForUpdate = async () => {
+      if (checking) return;
+      checking = true;
+      try {
+        const [installedVersion, response] = await Promise.all([
+          bridge.getVersion(),
+          fetch(versionJsonUrl(), { cache: "no-store" }),
+        ]);
+        if (!response.ok) throw new Error(`version.json returned HTTP ${response.status}`);
+        const policy = normalizePolicy(await response.json());
+        const channel = detectChannel(installedVersion);
+        if (!channel) throw new Error(`Invalid installed version: ${installedVersion}`);
+        const decision = evaluatePolicy(installedVersion, channel, policy);
+        if (!active) return;
+        if (decision.kind === "none") {
+          setUpdateAvailableVersion(null);
+        } else {
+          setUpdateAvailableVersion(decision.target);
+          if (bridge.notifyUpdateAvailable) {
+            try { await bridge.notifyUpdateAvailable(decision.target); } catch { /* OS notification is best-effort */ }
+          }
+        }
+      } catch {
+        // Keep the last known update indicator during temporary network failures.
+      } finally {
+        checking = false;
+      }
+    };
+
+    const unsubscribe = bridge.onOpenUpdateDialog?.(() => {
+      setUpdateCheckerOpen(true);
+      setAutoCheckToken((token) => token + 1);
+    });
+    void checkForUpdate();
+    const interval = setInterval(() => void checkForUpdate(), 5 * 60 * 1000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+      unsubscribe?.();
+    };
+  }, []);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -57,13 +109,21 @@ export function ChatView({ onOpenSidebar }: { onOpenSidebar: () => void }) {
 
         <button
           type="button"
-          onClick={() => setUpdateCheckerOpen(true)}
-          className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-border px-2.5 py-1.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground sm:px-3"
-          aria-label="Check for updates"
-          title="Check for updates"
+          onClick={() => {
+            setUpdateCheckerOpen(true);
+            if (updateAvailableVersion) setAutoCheckToken((token) => token + 1);
+          }}
+          className={`relative ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold transition-all sm:px-3.5 ${
+            updateAvailableVersion
+              ? "bg-brand-gradient text-primary-foreground shadow-[0_0_18px_rgba(190,110,255,0.38)] hover:brightness-110"
+              : "border border-border text-muted-foreground hover:bg-secondary hover:text-foreground"
+          }`}
+          aria-label={updateAvailableVersion ? `Update available: Star-AI ${updateAvailableVersion}` : "Check for updates"}
+          title={updateAvailableVersion ? `Star-AI ${updateAvailableVersion} is ready to download` : "Check for updates"}
         >
+          {updateAvailableVersion && <span className="absolute -left-1 -top-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-background" aria-label="Update available" />}
           <RefreshCw className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Check for updates</span>
+          <span className="hidden sm:inline">{updateAvailableVersion ? `Update ${updateAvailableVersion}` : "Check for updates"}</span>
           <span className="sm:hidden">Update</span>
         </button>
         {active && active.messages.length > 0 && (
@@ -135,7 +195,7 @@ export function ChatView({ onOpenSidebar }: { onOpenSidebar: () => void }) {
 
             <AdBanner className="shrink-0" />
       <Composer />
-      <UpdateCheckerDialog open={updateCheckerOpen} onClose={() => setUpdateCheckerOpen(false)} />
+      <UpdateCheckerDialog open={updateCheckerOpen} autoCheckToken={autoCheckToken} onClose={() => setUpdateCheckerOpen(false)} />
     </div>
   );
 }
