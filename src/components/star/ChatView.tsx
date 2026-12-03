@@ -13,7 +13,7 @@ import { VERSIONS } from "@/lib/ai/versions";
 import { exportConversation } from "@/lib/star/export";
 import { useStar } from "@/lib/star/store";
 import { getDesktopBridge, versionJsonUrl } from "@/lib/desktop/bridge";
-import { detectChannel, evaluatePolicy, normalizePolicy } from "@/lib/desktop/policy";
+import { detectChannel, evaluatePolicy, normalizePolicy, type UpdateDecision } from "@/lib/desktop/policy";
 import { useI18n } from "@/lib/star/i18n";
 
 export function ChatView({ onOpenSidebar }: { onOpenSidebar: () => void }) {
@@ -25,13 +25,19 @@ export function ChatView({ onOpenSidebar }: { onOpenSidebar: () => void }) {
   const [exportOpen, setExportOpen] = useState(false);
   const [updateCheckerOpen, setUpdateCheckerOpen] = useState(false);
   const [updateAvailableVersion, setUpdateAvailableVersion] = useState<string | null>(null);
+  const [cachedUpdateDecision, setCachedUpdateDecision] = useState<UpdateDecision | null>(null);
   const [autoCheckToken, setAutoCheckToken] = useState(0);
 
   // The Electron update watcher opens the React update dialog through this event.
   useEffect(() => {
-    const openUpdateDialog = () => {
+    const openUpdateDialog = (event: Event) => {
+      const detail = (event as CustomEvent<{ decision?: UpdateDecision }>).detail;
+      if (detail?.decision) {
+        setCachedUpdateDecision(detail.decision);
+      } else {
+        setAutoCheckToken((token) => token + 1);
+      }
       setUpdateCheckerOpen(true);
-      setAutoCheckToken((token) => token + 1);
     };
     window.addEventListener("star-ai:open-update-dialog", openUpdateDialog);
     return () => window.removeEventListener("star-ai:open-update-dialog", openUpdateDialog);
@@ -121,7 +127,7 @@ export function ChatView({ onOpenSidebar }: { onOpenSidebar: () => void }) {
           type="button"
           onClick={() => {
             setUpdateCheckerOpen(true);
-            if (updateAvailableVersion) setAutoCheckToken((token) => token + 1);
+            if (!updateAvailableVersion) setAutoCheckToken((token) => token + 1);
           }}
           className={`relative ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold transition-all sm:px-3.5 ${
             updateAvailableVersion
@@ -205,7 +211,7 @@ export function ChatView({ onOpenSidebar }: { onOpenSidebar: () => void }) {
 
             <AdBanner className="shrink-0" />
       <Composer />
-      <UpdateCheckerDialog open={updateCheckerOpen} autoCheckToken={autoCheckToken} onClose={() => setUpdateCheckerOpen(false)} />
+      <UpdateCheckerDialog open={updateCheckerOpen} autoCheckToken={autoCheckToken} cachedDecision={cachedUpdateDecision} onClose={() => setUpdateCheckerOpen(false)} />
     </div>
   );
 }
