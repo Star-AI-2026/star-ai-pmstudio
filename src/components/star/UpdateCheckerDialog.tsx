@@ -30,8 +30,7 @@ type InitialInfo =
       version: string;
       channel: ReleaseChannel;
       notes: string[];
-      policy: VersionPolicy;
-    }
+        }
   | { status: "error"; message: string };
 
 type Phase = "idle" | "checking" | "up-to-date" | "found" | "downloading" | "error";
@@ -101,7 +100,6 @@ export function UpdateCheckerDialog({ open, onClose, cachedDecision = null, onDe
           version,
           channel,
           notes: [],
-          policy: normalizePolicy({ stable: { version: "0.0.0" }, beta: { version: "0.0.1" } }),
         });
       } catch (cause) {
         const message = cause instanceof Error ? cause.message : "Could not load installed version details.";
@@ -140,7 +138,6 @@ export function UpdateCheckerDialog({ open, onClose, cachedDecision = null, onDe
         const archivedNotes = policy.history?.[channel]?.[version]?.releaseNotes;
         return {
           ...previous,
-          policy,
           notes: archivedNotes ?? (policy[channel].version === version ? policy[channel].releaseNotes : []),
         };
       });
