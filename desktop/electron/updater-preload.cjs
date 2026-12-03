@@ -14,7 +14,7 @@ contextBridge.exposeInMainWorld("starDesktop", {
   },
   onDownloadProgress: (cb) => {
     const handler = (_e, p) => cb(p);
-    ipcRenderer.on("star-download-progress", handler);
+    ipcRenderer.on("star:download-progress", handler);
     return () => ipcRenderer.removeListener("star:download-progress", handler);
   },
 });
