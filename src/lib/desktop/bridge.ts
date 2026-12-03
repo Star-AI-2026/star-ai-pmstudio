@@ -38,6 +38,8 @@ export type StarDesktopBridge = {
   ) => () => void;
 
   openExternal?: (url: string) => Promise<void>;
+  notifyUpdateAvailable?: (version: string) => Promise<{ shown: boolean }>;
+  onOpenUpdateDialog?: (cb: (version: string) => void) => () => void;
 };
 
 declare global {
