@@ -47,20 +47,20 @@
     }
   },
   "beta": {
-    "version": "3.305.13",
+    "version": "3.305.14",
     "minimumVersion": "1.4.0",
     "releaseNotes": [
-      "Bug fixes and improvements."
+      "Fixes Windows background update notifications and adds updater diagnostics."
     ],
     "setup": {
-      "fileName": "Star-AI-Setup-3.305.13-Beta.exe",
-      "sha256": "4385d114bba84b0a22907c98ecf66cdfc2d39edf855fb6a7fe2a83a7542401c6",
-      "downloadUrl": "https://github.com/Star-AI-2026/star-ai-pmstudio/releases/download/v3.305.13-beta/Star-AI-Setup-3.305.13-Beta.exe"
+      "fileName": "Star-AI-Setup-3.305.14-Beta.exe",
+      "downloadUrl": "https://github.com/Star-AI-2026/star-ai-pmstudio/releases/download/v3.305.14-beta/Star-AI-Setup-3.305.14-Beta.exe",
+      "sha256": "6ce02a4070b9d0035a02957d0a1616077c2e591e92f08c3a8ce35444ce70e93a"
     },
     "delta": {
-      "fileName": "Star-AI-Update-3.305.13-Beta.exe",
-      "sha256": "261c8d47d5cc42ef326059f69a213c2e151276d4439f989bddb274445209f5ee",
-      "downloadUrl": "https://github.com/Star-AI-2026/star-ai-pmstudio/releases/download/v3.305.13-beta/Star-AI-Update-3.305.13-Beta.exe"
+      "fileName": "Star-AI-Update-3.305.14-Beta.exe",
+      "downloadUrl": "https://github.com/Star-AI-2026/star-ai-pmstudio/releases/download/v3.305.14-beta/Star-AI-Update-3.305.14-Beta.exe",
+      "sha256": "8a115f626c7a9ac73a21eb770411a3d0b82b6d2a067ff57637cbece25406a205"
     }
   },
   "policies": {
