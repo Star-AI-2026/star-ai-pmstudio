@@ -77,7 +77,7 @@ export function ChatView({ onOpenSidebar }: { onOpenSidebar: () => void }) {
       setAutoCheckToken((token) => token + 1);
     });
     void checkForUpdate();
-    const interval = setInterval(() => void checkForUpdate(), 5 * 60 * 1000);
+    const interval = setInterval(() => void checkForUpdate(), 30 * 1000);
     return () => {
       active = false;
       clearInterval(interval);
