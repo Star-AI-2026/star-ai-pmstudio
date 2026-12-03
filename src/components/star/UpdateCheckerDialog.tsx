@@ -10,7 +10,6 @@ import {
 import { useEffect, useState } from "react";
 
 import { getDesktopBridge, versionJsonUrl, type DownloadProgress } from "@/lib/desktop/bridge";
-import { useStar } from "@/lib/star/store";
 import {
   detectChannel,
   evaluatePolicy,
