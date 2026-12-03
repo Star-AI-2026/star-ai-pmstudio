@@ -36,9 +36,9 @@ type InitialInfo =
 
 type Phase = "idle" | "checking" | "up-to-date" | "found" | "downloading" | "error";
 
-type Props = { open: boolean; onClose: () => void; autoCheckToken?: number; cachedDecision?: UpdateDecision | null };
+type Props = { open: boolean; onClose: () => void; autoCheckToken?: number; cachedDecision?: UpdateDecision | null; onDecision?: (decision: UpdateDecision) => void };
 
-export function UpdateCheckerDialog({ open, onClose, autoCheckToken = 0, cachedDecision = null }: Props) {
+export function UpdateCheckerDialog({ open, onClose, autoCheckToken = 0, cachedDecision = null, onDecision }: Props) {
   // The update checker is intentionally English-only, independent of app locale.
   const t = (value: string) => value;
   const [initial, setInitial] = useState<InitialInfo>({ status: "loading" });
@@ -146,6 +146,7 @@ export function UpdateCheckerDialog({ open, onClose, autoCheckToken = 0, cachedD
         };
       });
       setDecision(result);
+      onDecision?.(result);
       setPhase(result.kind === "none" ? "up-to-date" : "found");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not check for updates.");
