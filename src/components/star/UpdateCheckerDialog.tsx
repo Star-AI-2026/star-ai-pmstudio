@@ -36,9 +36,9 @@ type InitialInfo =
 
 type Phase = "idle" | "checking" | "up-to-date" | "found" | "downloading" | "error";
 
-type Props = { open: boolean; onClose: () => void; autoCheckToken?: number };
+type Props = { open: boolean; onClose: () => void; autoCheckToken?: number; cachedDecision?: UpdateDecision | null };
 
-export function UpdateCheckerDialog({ open, onClose, autoCheckToken = 0 }: Props) {
+export function UpdateCheckerDialog({ open, onClose, autoCheckToken = 0, cachedDecision = null }: Props) {
   // The update checker is intentionally English-only, independent of app locale.
   const t = (value: string) => value;
   const [initial, setInitial] = useState<InitialInfo>({ status: "loading" });
@@ -154,10 +154,16 @@ export function UpdateCheckerDialog({ open, onClose, autoCheckToken = 0 }: Props
   };
 
   useEffect(() => {
-    if (open && autoCheckToken > 0) void check();
-    // check is intentionally invoked only when the notification token changes.
+    if (!open) return;
+    if (cachedDecision) {
+      setDecision(cachedDecision);
+      setPhase("found");
+      setError("");
+      return;
+    }
+    if (autoCheckToken > 0) void check();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, autoCheckToken]);
+  }, [open, autoCheckToken, cachedDecision]);
 
   if (!mounted) return null;
 
