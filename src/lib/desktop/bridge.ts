@@ -26,6 +26,7 @@ export type DownloadResult =
 
 export type StarDesktopBridge = {
   isDesktop: true;
+  externalUpdateWatcher?: boolean;
 
   getVersion: () => Promise<string>;
 
