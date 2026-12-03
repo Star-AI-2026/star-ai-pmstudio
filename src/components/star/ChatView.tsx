@@ -27,6 +27,16 @@ export function ChatView({ onOpenSidebar }: { onOpenSidebar: () => void }) {
   const [updateAvailableVersion, setUpdateAvailableVersion] = useState<string | null>(null);
   const [autoCheckToken, setAutoCheckToken] = useState(0);
 
+  // The Electron update watcher opens the React update dialog through this event.
+  useEffect(() => {
+    const openUpdateDialog = () => {
+      setUpdateCheckerOpen(true);
+      setAutoCheckToken((token) => token + 1);
+    };
+    window.addEventListener("star-ai:open-update-dialog", openUpdateDialog);
+    return () => window.removeEventListener("star-ai:open-update-dialog", openUpdateDialog);
+  }, []);
+
   // Windows desktop: check the live release policy at launch and every five minutes.
   useEffect(() => {
     const bridge = getDesktopBridge();
