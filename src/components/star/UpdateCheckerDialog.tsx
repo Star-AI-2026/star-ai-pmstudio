@@ -10,6 +10,7 @@ import {
 import { useEffect, useState } from "react";
 
 import { getDesktopBridge, versionJsonUrl, type DownloadProgress } from "@/lib/desktop/bridge";
+import { useStar } from "@/lib/star/store";
 import {
   detectChannel,
   evaluatePolicy,
@@ -39,6 +40,8 @@ type Phase = "idle" | "checking" | "up-to-date" | "found" | "downloading" | "err
 type Props = { open: boolean; onClose: () => void; autoCheckToken?: number };
 
 export function UpdateCheckerDialog({ open, onClose, autoCheckToken = 0 }: Props) {
+  const { settings } = useStar();
+  const useNewGlassUpdateDialog = Boolean(settings.blur && settings.liquidGlass && settings.liquidGlassStyle === "new");
   // The update checker is intentionally English-only, independent of app locale.
   const t = (value: string) => value;
   const [initial, setInitial] = useState<InitialInfo>({ status: "loading" });
@@ -198,7 +201,7 @@ export function UpdateCheckerDialog({ open, onClose, autoCheckToken = 0 }: Props
   const mandatory = decision && decision.kind !== "none" && decision.kind === "mandatory";
 
   // Compact screenshot-style update prompt; channel labels are not shown to users.
-  if (phase === "found" && decision && decision.kind !== "none") {
+  if (phase === "found" && decision && decision.kind !== "none" && !useNewGlassUpdateDialog) {
     return <div role="dialog" aria-modal="true" aria-labelledby="update-checker-title" dir="ltr" lang="en" className="fixed inset-0 z-[75] flex items-center justify-center bg-black/70 p-3 backdrop-blur-sm">
       <div className="glass w-full max-w-sm rounded-[26px] border border-[#454654] bg-[#22232b] px-6 py-6 text-[#f4f5fb] shadow-[0_24px_80px_rgba(0,0,0,0.65)]" data-liquid-glass="true">
         <div className="mb-4 flex justify-center"><Sparkles className="h-8 w-8 text-[#8b83ff]" strokeWidth={1.8}/></div>
