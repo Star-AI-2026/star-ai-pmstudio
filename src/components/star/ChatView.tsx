@@ -30,7 +30,7 @@ export function ChatView({ onOpenSidebar }: { onOpenSidebar: () => void }) {
   // Windows desktop: check the live release policy at launch and every five minutes.
   useEffect(() => {
     const bridge = getDesktopBridge();
-    if (!bridge) return;
+    if (!bridge || bridge.externalUpdateWatcher) return;
     let active = true;
     let checking = false;
     const checkForUpdate = async () => {
