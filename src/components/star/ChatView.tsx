@@ -211,7 +211,7 @@ export function ChatView({ onOpenSidebar }: { onOpenSidebar: () => void }) {
 
             <AdBanner className="shrink-0" />
       <Composer />
-      <UpdateCheckerDialog open={updateCheckerOpen} autoCheckToken={autoCheckToken} cachedDecision={cachedUpdateDecision} onClose={() => setUpdateCheckerOpen(false)} />
+      <UpdateCheckerDialog open={updateCheckerOpen} autoCheckToken={autoCheckToken} cachedDecision={cachedUpdateDecision} onDecision={(decision) => { setCachedUpdateDecision(decision); setUpdateAvailableVersion(decision.kind === "none" ? null : decision.target); }} onClose={() => setUpdateCheckerOpen(false)} />
     </div>
   );
 }
