@@ -54,7 +54,7 @@ export function ChatView({ onOpenSidebar }: { onOpenSidebar: () => void }) {
     };
   }, []);
 
-  // Windows desktop: check the live release policy at launch and every five minutes.
+  // Windows desktop fallback: check the live release policy at launch and every 30 seconds.
   useEffect(() => {
     const bridge = getDesktopBridge();
     if (!bridge || bridge.externalUpdateWatcher) return;
