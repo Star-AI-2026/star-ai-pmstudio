@@ -36,9 +36,9 @@ type InitialInfo =
 
 type Phase = "idle" | "checking" | "up-to-date" | "found" | "downloading" | "error";
 
-type Props = { open: boolean; onClose: () => void };
+type Props = { open: boolean; onClose: () => void; autoCheckToken?: number };
 
-export function UpdateCheckerDialog({ open, onClose }: Props) {
+export function UpdateCheckerDialog({ open, onClose, autoCheckToken = 0 }: Props) {
   // The update checker is intentionally English-only, independent of app locale.
   const t = (value: string) => value;
   const [initial, setInitial] = useState<InitialInfo>({ status: "loading" });
@@ -116,8 +116,6 @@ export function UpdateCheckerDialog({ open, onClose }: Props) {
     };
   }, [open]);
 
-  if (!mounted) return null;
-
   const check = async () => {
     const bridge = getDesktopBridge();
     if (!bridge) {
@@ -154,6 +152,14 @@ export function UpdateCheckerDialog({ open, onClose }: Props) {
       setPhase("error");
     }
   };
+
+  useEffect(() => {
+    if (open && autoCheckToken > 0) void check();
+    // check is intentionally invoked only when the notification token changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, autoCheckToken]);
+
+  if (!mounted) return null;
 
   const install = async () => {
     const bridge = getDesktopBridge();
