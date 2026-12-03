@@ -158,7 +158,7 @@ export function UpdateCheckerDialog({ open, onClose, autoCheckToken = 0, cachedD
     if (!open) return;
     if (cachedDecision) {
       setDecision(cachedDecision);
-      setPhase("found");
+      setPhase(cachedDecision.kind === "none" ? "up-to-date" : "found");
       setError("");
       return;
     }
