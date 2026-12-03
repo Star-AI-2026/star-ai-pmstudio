@@ -4,7 +4,7 @@
  * The universal Update installer contains both architecture patches and
  * automatically falls back to the full Setup if applying a patch fails.
  */
-const { app, ipcMain, shell } = require("electron");
+const { app, ipcMain, shell, Notification, BrowserWindow } = require("electron");
 const fs = require("fs");
 const path = require("path");
 const https = require("https");
@@ -93,7 +93,7 @@ async function downloadAsset(event, url, fileName, expectedHash) {
     res.on("error", reject);
     out.on("error", reject);
     out.on("finish", resolve);
-    res.pipe(out);
+    res.pip(out);
   });
 
   if (!received || (total && received !== total)) throw new Error("Incomplete download");
@@ -106,8 +106,49 @@ async function downloadAsset(event, url, fileName, expectedHash) {
   return target;
 }
 
+const notifiedUpdateVersions = new Set();
+
 function registerUpdater() {
   ipcMain.handle("star:get-version", () => app.getVersion());
+
+  ipcMain.handle("star:notify-update-available", async (_event, rawVersion) => {
+    const version = String(rawVersion || "").trim();
+    if (!/^\d+\.\d+\.\d+$/.test(version)) {
+      throw new Error("Invalid update notification version");
+    }
+    if (notifiedUpdateVersions.has(version)) return { shown: false, duplicate: true };
+    if (!Notification || !Notification.isSupported()) return { shown: false };
+
+    const noticeFile = path.join(app.getPath("userData"), "last-update-notification.json");
+    try {
+      const previous = JSON.parse(fs.readFileSync(noticeFile, "utf8"));
+      if (previous && previous.version === version) {
+        notifiedUpdateVersions.add(version);
+        return { shown: false, duplicate: true };
+      }
+    } catch { /* first notification or unreadable state */ }
+
+    const notification = new Notification({
+      title: "New Star-AI Update Available!",
+      body: `Star-AI version ${version} is ready to download.`,
+      silent: false,
+    });
+    notification.on("click", () => {
+      for (const win of BrowserWindow.getAllWindows()) {
+        if (win.isDestroyed()) continue;
+        if (win.isMinimized()) win.restore();
+        win.show();
+        win.focus();
+        win.webContents.send("star:open-update-dialog", version);
+      }
+    });
+    notification.show();
+    notifiedUpdateVersions.add(version);
+    try {
+      fs.writeFileSync(noticeFile, JSON.stringify({ version, notifiedAt: new Date().toISOString() }), "utf8");
+    } catch { /* notification still succeeded; persistence is best-effort */ }
+    return { shown: true };
+  });
 
   ipcMain.handle("star:open-external", (_e, url) => {
     if (typeof url === "string" && url.startsWith("https://github.com/Star-AI-2026/")) {
@@ -123,15 +164,15 @@ function registerUpdater() {
       const version = req && req.version;
       const sha256 = req && req.sha256;
 
-      if (typeof version !== "string" || !/^\d+\.\d+\.\d+/.test(version)) {
+      if (typeof version !== "string" || !~/^\d+\.\d+\.\d+/.test(version)) {
         throw new Error("Invalid target version");
       }
 
       const approvedAssets = [
         [policy.updateDownloadUrl, policy.updateFileName, policy.updateSha256],
         [policy.setupDownloadUrl, policy.setupFileName, policy.setupSha256],
-        [policy.betaUpdateDownloadUrl, policy.betaUpdateFileName, policy.betaUpdateSha256],
         [policy.betaSetupDownloadUrl, policy.betaSetupFileName, policy.betaSetupSha256],
+        [policy.betaUpdateDownloadUrl, policy.betaUpdateFileName, policy.betaUpdateSha256],
       ];
       const match = approvedAssets.find(([approvedUrl, approvedName]) =>
         approvedUrl && approvedName && url === approvedUrl && fileName === approvedName
