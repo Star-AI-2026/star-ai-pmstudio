@@ -17,7 +17,6 @@ import {
   normalizePolicy,
   type ReleaseChannel,
   type UpdateDecision,
-  type VersionPolicy,
 } from "@/lib/desktop/policy";
 
 const mb = (value: number) => (value / 1048576).toFixed(1);
@@ -30,7 +29,7 @@ type InitialInfo =
       version: string;
       channel: ReleaseChannel;
       notes: string[];
-        }
+    }
   | { status: "error"; message: string };
 
 type Phase = "idle" | "checking" | "up-to-date" | "found" | "downloading" | "error";
