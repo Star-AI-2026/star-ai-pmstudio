@@ -12,8 +12,6 @@ import { MODE_MAP } from "@/lib/ai/modes";
 import { VERSIONS } from "@/lib/ai/versions";
 import { exportConversation } from "@/lib/star/export";
 import { useStar } from "@/lib/star/store";
-import { getDesktopBridge, versionJsonUrl } from "@/lib/desktop/bridge";
-import { detectChannel, evaluatePolicy, normalizePolicy, type UpdateDecision } from "@/lib/desktop/policy";
 import { useI18n } from "@/lib/star/i18n";
 
 export function ChatView({ onOpenSidebar }: { onOpenSidebar: () => void }) {
@@ -26,81 +24,6 @@ export function ChatView({ onOpenSidebar }: { onOpenSidebar: () => void }) {
   const [updateCheckerOpen, setUpdateCheckerOpen] = useState(false);
   const [updateAvailableVersion, setUpdateAvailableVersion] = useState<string | null>(null);
   const [cachedUpdateDecision, setCachedUpdateDecision] = useState<UpdateDecision | null>(null);
-  const [autoCheckToken, setAutoCheckToken] = useState(0);
-
-  // Keep the latest automatic/manual update result in React state so Later never loses it.
-  useEffect(() => {
-    const updateDetected = (event: Event) => {
-      const detail = (event as CustomEvent<{ decision?: UpdateDecision }>).detail;
-      if (!detail?.decision) return;
-      setCachedUpdateDecision(detail.decision);
-      setUpdateAvailableVersion(detail.decision.kind === "none" ? null : detail.decision.target);
-    };
-    const openUpdateDialog = (event: Event) => {
-      const detail = (event as CustomEvent<{ decision?: UpdateDecision }>).detail;
-      if (detail?.decision) {
-        setCachedUpdateDecision(detail.decision);
-        setUpdateAvailableVersion(detail.decision.kind === "none" ? null : detail.decision.target);
-      } else {
-        setAutoCheckToken((token) => token + 1);
-      }
-      setUpdateCheckerOpen(true);
-    };
-    window.addEventListener("star-ai:update-detected", updateDetected);
-    window.addEventListener("star-ai:open-update-dialog", openUpdateDialog);
-    return () => {
-      window.removeEventListener("star-ai:update-detected", updateDetected);
-      window.removeEventListener("star-ai:open-update-dialog", openUpdateDialog);
-    };
-  }, []);
-
-  // Windows desktop fallback: check the live release policy at launch and every 30 seconds.
-  useEffect(() => {
-    const bridge = getDesktopBridge();
-    if (!bridge || bridge.externalUpdateWatcher) return;
-    let active = true;
-    let checking = false;
-    const checkForUpdate = async () => {
-      if (checking) return;
-      checking = true;
-      try {
-        const [installedVersion, response] = await Promise.all([
-          bridge.getVersion(),
-          fetch(versionJsonUrl(), { cache: "no-store" }),
-        ]);
-        if (!response.ok) throw new Error(`version.json returned HTTP ${response.status}`);
-        const policy = normalizePolicy(await response.json());
-        const channel = detectChannel(installedVersion);
-        if (!channel) throw new Error(`Invalid installed version: ${installedVersion}`);
-        const decision = evaluatePolicy(installedVersion, channel, policy);
-        if (!active) return;
-        if (decision.kind === "none") {
-          setUpdateAvailableVersion(null);
-        } else {
-          setUpdateAvailableVersion(decision.target);
-          if (bridge.notifyUpdateAvailable) {
-            try { await bridge.notifyUpdateAvailable(decision.target); } catch { /* OS notification is best-effort */ }
-          }
-        }
-      } catch {
-        // Keep the last known update indicator during temporary network failures.
-      } finally {
-        checking = false;
-      }
-    };
-
-    const unsubscribe = bridge.onOpenUpdateDialog?.(() => {
-      setUpdateCheckerOpen(true);
-      setAutoCheckToken((token) => token + 1);
-    });
-    void checkForUpdate();
-    const interval = setInterval(() => void checkForUpdate(), 30 * 1000);
-    return () => {
-      active = false;
-      clearInterval(interval);
-      unsubscribe?.();
-    };
-  }, []);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -138,7 +61,6 @@ export function ChatView({ onOpenSidebar }: { onOpenSidebar: () => void }) {
           type="button"
           onClick={() => {
             setUpdateCheckerOpen(true);
-            if (!updateAvailableVersion) setAutoCheckToken((token) => token + 1);
           }}
           className={`relative ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold transition-all sm:px-3.5 ${
             updateAvailableVersion
@@ -222,7 +144,7 @@ export function ChatView({ onOpenSidebar }: { onOpenSidebar: () => void }) {
 
             <AdBanner className="shrink-0" />
       <Composer />
-      <UpdateCheckerDialog open={updateCheckerOpen} autoCheckToken={autoCheckToken} cachedDecision={cachedUpdateDecision} onDecision={(decision) => { setCachedUpdateDecision(decision); setUpdateAvailableVersion(decision.kind === "none" ? null : decision.target); }} onClose={() => setUpdateCheckerOpen(false)} />
+      <UpdateCheckerDialog open={updateCheckerOpen} cachedDecision={cachedUpdateDecision} onDecision={(decision) => { setCachedUpdateDecision(decision); setUpdateAvailableVersion(decision.kind === "none" ? null : decision.target); }} onClose={() => setUpdateCheckerOpen(false)} />
     </div>
   );
 }
