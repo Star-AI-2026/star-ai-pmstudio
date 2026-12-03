@@ -47,20 +47,20 @@
     }
   },
   "beta": {
-    "version": "3.305.9",
+    "version": "3.305.10",
     "minimumVersion": "1.4.0",
     "releaseNotes": [
       "Bug fixes and improvements."
     ],
     "setup": {
-      "downloadUrl": "https://github.com/Star-AI-2026/star-ai-pmstudio/releases/download/v3.305.9-beta/Star-AI-Setup-3.305.9-Beta.exe",
-      "sha256": "079d05c07baff3944aace7876d571023c672d9ecd7effe0e5a3e92d6b0f711e0",
-      "fileName": "Star-AI-Setup-3.305.9-Beta.exe"
+      "downloadUrl": "https://github.com/Star-AI-2026/star-ai-pmstudio/releases/download/v3.305.10-beta/Star-AI-Setup-3.305.10-Beta.exe",
+      "sha256": "e70699575ab5ebf89539bfe4a5a67b17c5c469d9ca06eacf9e6d2db478cbdb48",
+      "fileName": "Star-AI-Setup-3.305.10-Beta.exe"
     },
     "delta": {
-      "downloadUrl": "https://github.com/Star-AI-2026/star-ai-pmstudio/releases/download/v3.305.9-beta/Star-AI-Update-3.305.9-Beta.exe",
-      "sha256": "7705326af7aae4f9dc90bb1fb2063813d35c6845238f78b1f4f99d92f359dedd",
-      "fileName": "Star-AI-Update-3.305.9-Beta.exe"
+      "downloadUrl": "https://github.com/Star-AI-2026/star-ai-pmstudio/releases/download/v3.305.10-beta/Star-AI-Update-3.305.10-Beta.exe",
+      "sha256": "bd504e8107cd38b2b541e6a6196d0c69ec92ca823e9073546dd93b2a570f7a12",
+      "fileName": "Star-AI-Update-3.305.10-Beta.exe"
     }
   },
   "policies": {
