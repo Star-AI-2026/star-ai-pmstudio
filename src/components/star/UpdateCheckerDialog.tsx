@@ -194,10 +194,10 @@ export function UpdateCheckerDialog({ open, onClose }: Props) {
   // Compact screenshot-style update prompt; channel labels are not shown to users.
   if (phase === "found" && decision && decision.kind !== "none") {
     return <div role="dialog" aria-modal="true" aria-labelledby="update-checker-title" dir="ltr" lang="en" className="fixed inset-0 z-[75] flex items-center justify-center bg-black/70 p-3 backdrop-blur-sm">
-      <div className="w-full max-w-sm rounded-[26px] border border-[#454654] bg-[#22232b] px-6 py-6 text-[#f4f5fb] shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
+      <div className="glass w-full max-w-sm rounded-[26px] border border-[#454654] bg-[#22232b] px-6 py-6 text-[#f4f5fb] shadow-[0_24px_80px_rgba(0,0,0,0.65)]" data-liquid-glass="true">
         <div className="mb-4 flex justify-center"><Sparkles className="h-8 w-8 text-[#8b83ff]" strokeWidth={1.8}/></div>
         <h2 id="update-checker-title" className="text-center text-base font-semibold leading-6">A new Star-AI version is available.</h2>
-        <div className="mt-4 rounded-[22px] border border-[#454651] bg-[#282932] px-3 py-3 text-[13px] leading-6">
+        <div className="glass mt-4 rounded-[22px] border border-[#454651] bg-[#282932] px-3 py-3 text-[13px] leading-6" data-liquid-glass="true">
           <p>Current version: <span className="font-medium tabular-nums">{decision.current}</span></p>
           <p>New version: <span className="font-semibold tabular-nums">{decision.target}</span></p>
         </div>
@@ -237,7 +237,7 @@ export function UpdateCheckerDialog({ open, onClose }: Props) {
         if (event.target === event.currentTarget && !mandatory && phase !== "downloading" && !closing) onClose();
       }}
     >
-      <div className={`update-checker-panel w-full max-w-lg rounded-3xl border border-[#343541] bg-[#1b1c24] p-5 text-[#f3f4fa] shadow-[0_24px_80px_rgba(0,0,0,0.55)] sm:p-6${closing ? " update-checker-panel-exit" : ""}`}>
+      <div className={`glass update-checker-panel w-full max-w-lg rounded-3xl border border-[#343541] bg-[#1b1c24] p-5 text-[#f3f4fa] shadow-[0_24px_80px_rgba(0,0,0,0.55)] sm:p-6${closing ? " update-checker-panel-exit" : ""}`} data-liquid-glass="true">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
@@ -255,7 +255,7 @@ export function UpdateCheckerDialog({ open, onClose }: Props) {
           )}
         </div>
 
-        <div className="mt-5 rounded-2xl border border-[#383a47] bg-[#22232c] p-4">
+        <div className="glass mt-5 rounded-2xl border border-[#383a47] bg-[#22232c] p-4" data-liquid-glass="true">
           <div className="flex items-center justify-between gap-2">
             <p className="text-sm font-semibold">{t("Installed Version")}</p>
             <span className="rounded-full bg-[#30313d] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#aeb1c2]">
@@ -314,7 +314,7 @@ export function UpdateCheckerDialog({ open, onClose }: Props) {
         )}
 
         {phase === "downloading" && (
-          <div className="mt-5 rounded-2xl border border-[#383a47] bg-[#22232c] p-4">
+          <div className="glass mt-5 rounded-2xl border border-[#383a47] bg-[#22232c] p-4" data-liquid-glass="true">
             <p className="flex items-center gap-2 text-sm font-semibold"><Download className="h-4 w-4 animate-pulse text-primary" /> {t("Downloading Update…")}</p>
             <p className="mt-1 text-xs text-[#aeb1c2]" dir="ltr">Star-AI {decision && decision.kind !== "none" ? decision.target : ""}</p>
             <div className="mt-4 h-2 overflow-hidden rounded-full bg-secondary"><div className="h-full bg-brand-gradient transition-all" style={{ width: `${progress?.percent ?? 0}%` }} /></div>
