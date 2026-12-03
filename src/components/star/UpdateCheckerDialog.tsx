@@ -36,9 +36,9 @@ type InitialInfo =
 
 type Phase = "idle" | "checking" | "up-to-date" | "found" | "downloading" | "error";
 
-type Props = { open: boolean; onClose: () => void; autoCheckToken?: number; cachedDecision?: UpdateDecision | null; onDecision?: (decision: UpdateDecision) => void };
+type Props = { open: boolean; onClose: () => void; cachedDecision?: UpdateDecision | null; onDecision?: (decision: UpdateDecision) => void };
 
-export function UpdateCheckerDialog({ open, onClose, autoCheckToken = 0, cachedDecision = null, onDecision }: Props) {
+export function UpdateCheckerDialog({ open, onClose, cachedDecision = null, onDecision }: Props) {
   // The update checker is intentionally English-only, independent of app locale.
   const t = (value: string) => value;
   const [initial, setInitial] = useState<InitialInfo>({ status: "loading" });
@@ -90,20 +90,19 @@ export function UpdateCheckerDialog({ open, onClose, autoCheckToken = 0, cachedD
       }
 
       try {
-        const [version, response] = await Promise.all([
-          bridge.getVersion(),
-          fetch(versionJsonUrl(), { cache: "no-store" }),
-        ]);
-        if (!response.ok) throw new Error(`version.json returned HTTP ${response.status}`);
-        const raw = await response.json();
-        const policy = normalizePolicy(raw);
+        const version = await bridge.getVersion();
         const channel = detectChannel(version);
         if (!channel) throw new Error(`Invalid installed version: ${version}`);
 
-        const archivedNotes = policy.history?.[channel]?.[version]?.releaseNotes;
-        const currentRelease = policy[channel];
-        const notes = archivedNotes ?? (currentRelease.version === version ? currentRelease.releaseNotes : []);
-        if (active) setInitial({ status: "ready", version, channel, notes, policy });
+        // Opening Update Center only reads the locally installed version.
+        // Network update checks happen exclusively after the user presses Check.
+        if (active) setInitial({
+          status: "ready",
+          version,
+          channel,
+          notes: [],
+          policy: normalizePolicy({ stable: { version: "0.0.0" }, beta: { version: "0.0.1" } }),
+        });
       } catch (cause) {
         const message = cause instanceof Error ? cause.message : "Could not load installed version details.";
         if (active) setInitial({ status: "error", message });
@@ -156,15 +155,14 @@ export function UpdateCheckerDialog({ open, onClose, autoCheckToken = 0, cachedD
 
   useEffect(() => {
     if (!open) return;
+    // Reopen the last manually checked result without contacting the server again.
     if (cachedDecision) {
       setDecision(cachedDecision);
       setPhase(cachedDecision.kind === "none" ? "up-to-date" : "found");
       setError("");
-      return;
     }
-    if (autoCheckToken > 0) void check();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, autoCheckToken, cachedDecision]);
+    // No automatic check on dialog open. The user must press the Check button.
+  }, [open, cachedDecision]);
 
   if (!mounted) return null;
 
