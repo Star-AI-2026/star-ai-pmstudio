@@ -17,6 +17,17 @@ if (!outArg) {
 const electronDir = resolve(outArg);
 const webDir = join(electronDir, "web");
 
+// Preserve the Electron-only 10-second updater watcher before replacing the
+// frozen web directory with the freshly built website assets.
+const updateWatchSource = join(electronDir, "web", "update-watch.js");
+if (!existsSync(updateWatchSource)) {
+  throw new Error(`Electron updater watcher missing: ${updateWatchSource}`);
+}
+const updateWatchContent = readFileSync(updateWatchSource, "utf8");
+if (!updateWatchContent.includes("INTERVAL = 10 * 1000")) {
+  throw new Error("Updater watcher does not contain the expected 10-second polling interval");
+}
+
 execSync("npm run build", {
   stdio: "inherit",
   env: {
@@ -38,10 +49,34 @@ if (!html.includes('"/star-ai-pmstudio/assets/')) {
 rmSync(webDir, { recursive: true, force: true });
 mkdirSync(webDir, { recursive: true });
 cpSync(src, webDir, { recursive: true });
+
+// Restore the Electron updater watcher after the web directory has been cleaned.
+writeFileSync(join(webDir, "update-watch.js"), updateWatchContent, "utf8");
+
+const builtIndex = join(webDir, "index.html");
+let builtHtml = readFileSync(builtIndex, "utf8");
+const hasUpdaterTag = /<script\\b[^>]*src=["'][^"']*update-watch\\.js(?:\\?[^"']*)?["'][^>]*><\\/script>/i.test(builtHtml);
+if (!hasUpdaterTag) {
+  if (!/<\\/body>/i.test(builtHtml)) {
+    throw new Error("Could not inject updater watcher: built index.html has no closing body tag");
+  }
+  builtHtml = builtHtml.replace(
+    /<\\/body>/i,
+    '<script src="/star-ai-pmstudio/update-watch.js" defer></script>\\n</body>',
+  );
+}
+writeFileSync(builtIndex, builtHtml, "utf8");
+
+// Fail the release build if the watcher is missing or not referenced by index.html.
+if (!existsSync(join(webDir, "update-watch.js")) ||
+    !/<script\\b[^>]*src=["']\\/star-ai-pmstudio\\/update-watch\\.js["'][^>]*><\\/script>/i.test(builtHtml)) {
+  throw new Error("The desktop web build does not include the automatic updater watcher");
+}
+
 // version.json stays live online — never freeze a copy inside the app.
 rmSync(join(webDir, "version.json"), { force: true });
 writeFileSync(
   join(webDir, "web-build.json"),
   JSON.stringify({ desktopVersion: version, builtAt: new Date().toISOString() }, null, 2),
 );
-console.log(`[desktop] web build copied to ${webDir}`);
+console.log(`[desktop] web build copied to ${webDir} (10-second updater watcher included)`);
