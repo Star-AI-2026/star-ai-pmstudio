@@ -43,6 +43,19 @@ export function ChatView({ onOpenSidebar }: { onOpenSidebar: () => void }) {
     };
     window.addEventListener("star-ai:update-detected", handleDetected);
     window.addEventListener("star-ai:open-update-dialog", handleOpenDialog);
+
+    // Restore the last update result if the Electron watcher notified the page
+    // before this React component finished mounting.
+    const existingDecision = (window as Window & {
+      __starAIUpdateDecision?: UpdateDecision;
+    }).__starAIUpdateDecision;
+    if (existingDecision) {
+      setCachedUpdateDecision(existingDecision);
+      setUpdateAvailableVersion(
+        existingDecision.kind === "none" ? null : existingDecision.target
+      );
+    }
+
     return () => {
       window.removeEventListener("star-ai:update-detected", handleDetected);
       window.removeEventListener("star-ai:open-update-dialog", handleOpenDialog);
