@@ -55,21 +55,21 @@ writeFileSync(join(webDir, "update-watch.js"), updateWatchContent, "utf8");
 
 const builtIndex = join(webDir, "index.html");
 let builtHtml = readFileSync(builtIndex, "utf8");
-const hasUpdaterTag = /<script\\b[^>]*src=["'][^"']*update-watch\\.js(?:\\?[^"']*)?["'][^>]*><\\/script>/i.test(builtHtml);
+const hasUpdaterTag = /<script\b[^>]*src=["'][^"']*update-watch\.js(?:\?[^"']*)?["'][^>]*><\/script>/i.test(builtHtml);
 if (!hasUpdaterTag) {
-  if (!/<\\/body>/i.test(builtHtml)) {
+  if (!/<\/body>/i.test(builtHtml)) {
     throw new Error("Could not inject updater watcher: built index.html has no closing body tag");
   }
   builtHtml = builtHtml.replace(
-    /<\\/body>/i,
-    '<script src="/star-ai-pmstudio/update-watch.js" defer></script>\\n</body>',
+    /<\/body>/i,
+    '<script src="/star-ai-pmstudio/update-watch.js" defer></script>\n</body>',
   );
 }
 writeFileSync(builtIndex, builtHtml, "utf8");
 
 // Fail the release build if the watcher is missing or not referenced by index.html.
-if (!existsSync(join(webDir, "update-watch.js")) ||
-    !/<script\\b[^>]*src=["']\\/star-ai-pmstudio\\/update-watch\\.js["'][^>]*><\\/script>/i.test(builtHtml)) {
+const updaterTagPattern = /<script\b[^>]*src=["']\/star-ai-pmstudio\/update-watch\.js["'][^>]*><\/script>/i;
+if (!existsSync(join(webDir, "update-watch.js")) || !updaterTagPattern.test(builtHtml)) {
   throw new Error("The desktop web build does not include the automatic updater watcher");
 }
 
