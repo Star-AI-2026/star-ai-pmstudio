@@ -6,7 +6,7 @@
 // Uses the exact same static build as GitHub Pages (base /star-ai-pmstudio/,
 // API on the Lovable deployment), so behaviour matches the website.
 import { execSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const [, , outArg, version = ""] = process.argv;
@@ -71,6 +71,22 @@ writeFileSync(builtIndex, builtHtml, "utf8");
 const updaterTagPattern = /<script\b[^>]*src=["']\/star-ai-pmstudio\/update-watch\.js["'][^>]*><\/script>/i;
 if (!existsSync(join(webDir, "update-watch.js")) || !updaterTagPattern.test(builtHtml)) {
   throw new Error("The desktop web build does not include the automatic updater watcher");
+}
+
+// Ensure the freshly built React bundle contains the listeners that receive
+// the Electron main-process 10-second update decisions. This catches stale or
+// incorrectly built web snapshots before a Windows installer is produced.
+const assetsDir = join(webDir, "assets");
+const builtJsFiles = existsSync(assetsDir)
+  ? readdirSync(assetsDir).filter((file) => file.endsWith(".js"))
+  : [];
+const hasUpdateEventListeners = builtJsFiles.some((file) => {
+  const source = readFileSync(join(assetsDir, file), "utf8");
+  return source.includes("star-ai:update-detected") &&
+    source.includes("star-ai:open-update-dialog");
+});
+if (!hasUpdateEventListeners) {
+  throw new Error("Fresh desktop web build is missing the in-app update event listeners.");
 }
 
 // version.json stays live online — never freeze a copy inside the app.
