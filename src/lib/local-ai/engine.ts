@@ -54,7 +54,6 @@ function getWebGPU() {
 async function loadWebLLM(): Promise<WebLLMModule> {
   if (!modulePromise) {
     // Load the runtime only when a user explicitly starts local AI.
-    // @ts-expect-error WebLLM is loaded from a pinned browser ESM CDN.
     modulePromise = import(/* @vite-ignore */ WEBLLM_CDN) as Promise<WebLLMModule>;
   }
   return modulePromise;
@@ -134,24 +133,27 @@ export async function streamLocalAI(
 
   if (options?.signal?.aborted) throw new DOMException("Aborted", "AbortError");
 
-  const stream = await engine.chat.completions.create({
-    messages,
-    stream: true,
-    temperature: options?.temperature ?? LOCAL_AI_MODEL.temperature,
-    max_tokens: options?.maxTokens ?? LOCAL_AI_MODEL.maxTokens,
-  });
+  const abortGeneration = () => engine.interruptGenerate?.();
+  options?.signal?.addEventListener("abort", abortGeneration, { once: true });
 
   try {
+    const stream = await engine.chat.completions.create({
+      messages,
+      stream: true,
+      temperature: options?.temperature ?? LOCAL_AI_MODEL.temperature,
+      max_tokens: options?.maxTokens ?? LOCAL_AI_MODEL.maxTokens,
+    });
+
     for await (const chunk of stream) {
       if (options?.signal?.aborted) {
-        engine.interruptGenerate?.();
+        abortGeneration();
         throw new DOMException("Aborted", "AbortError");
       }
       const token = chunk.choices?.[0]?.delta?.content;
       if (token) onToken(token);
     }
   } finally {
-    options?.signal?.removeEventListener("abort", () => engine.interruptGenerate?.());
+    options?.signal?.removeEventListener("abort", abortGeneration);
   }
 }
 
