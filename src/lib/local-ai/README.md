@@ -12,7 +12,7 @@ First local inference milestone for Star-AI, using Qwen2.5-0.5B-Instruct and Web
 1. Local AI is an explicit option in the chat composer and is off by default.
 2. Before each Local AI request, Star-AI checks browser connectivity and reaches the model runtime host; without internet, generation is blocked with a connection message.
 3. The app checks WebGPU and selects the f16 or f32 model variant.
-4. Windows full Setup installs both model variants into a persistent per-user folder outside Star-AI.exe. Delta updates patch only the application executable and leave this model folder untouched. Older bundled installs migrate their model files into this folder before the app can apply an update. Browser users outside the desktop app still load model weights from the upstream model host.
+4. Windows full Setup stores both model variants in a persistent per-user folder outside Star-AI.exe. The one-time migration release temporarily retains the legacy bundled copy so the new app can migrate existing users' models to that folder on first launch. Every later release excludes model weights from the executable; Delta updates patch only the application and leave the persistent folder untouched. Browser users outside the desktop app still load model weights from the upstream model host.
 5. Prompts and generated tokens stay in the browser; local text generation does not call the Star-AI chat API.
 
 ## Requirements and limitations
