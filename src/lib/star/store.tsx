@@ -353,7 +353,7 @@ export function StarProvider({ children }: { children: ReactNode }) {
             patch((m) => ({ ...m, error: settings.uiLanguage === "fa" ? "جست‌وجوی وب برای Local AI هنوز به موتور جست‌وجو متصل نشده است. دکمه Web را خاموش کنید یا از حالت آنلاین معمولی استفاده کنید." : "Web Search is not connected to Local AI yet. Turn off Web or switch to the standard online AI mode." }));
             return;
           }
-          setStream({ conversationId, busy: true, status: settings.uiLanguage === "fa" ? "در حال بررسی اینترنت و آماده‌سازی مدل…" : "Checking internet and preparing the model…" });
+          setStream({ conversationId, busy: true, status: settings.uiLanguage === "fa" ? "در حال آماده‌سازی Local AI…" : "Preparing Local AI…" });
           const runtimeCheck = await fetch("https://esm.sh/@mlc-ai/web-llm@0.2.84", {
             method: "HEAD",
             mode: "cors",
@@ -361,10 +361,7 @@ export function StarProvider({ children }: { children: ReactNode }) {
             signal: controller.signal,
           });
           if (!runtimeCheck.ok) throw new Error("LOCAL_AI_INTERNET_UNAVAILABLE");
-          await initializeLocalAI((progress) => {
-            const percent = Math.max(0, Math.min(100, Math.round(progress.progress * 100)));
-            setStream({ conversationId, busy: true, status: settings.uiLanguage === "fa" ? `در حال دانلود مدل Qwen: ${percent}%` : `Downloading Qwen model: ${percent}%` });
-          });
+          await initializeLocalAI();
           setStream({ conversationId, busy: true, status: settings.uiLanguage === "fa" ? "در حال تولید پاسخ با Qwen…" : "Generating with Qwen…" });
           const languageInstruction = settings.language && settings.language !== "auto"
             ? `Reply in ${settings.language}.`
