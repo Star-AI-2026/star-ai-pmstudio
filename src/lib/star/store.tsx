@@ -103,6 +103,8 @@ type StarContextValue = {
   setMode: (m: AIMode) => void;
   webSearch: boolean;
   setWebSearch: (v: boolean) => void;
+  localAI: boolean;
+  setLocalAI: (v: boolean) => void;
 
   memories: Memory[];
   addMemory: (text: string) => void;
@@ -269,6 +271,7 @@ export function StarProvider({ children }: { children: ReactNode }) {
 
   const setMode = useCallback((m: AIMode) => setSettings((s) => ({ ...s, mode: m })), []);
   const setWebSearch = useCallback((v: boolean) => setSettings((s) => ({ ...s, webSearch: v })), []);
+  const setLocalAI = useCallback((v: boolean) => setSettings((s) => ({ ...s, localAI: v })), []);
 
   const addMemory = useCallback((text: string) => {
     const t = text.trim();
@@ -322,6 +325,7 @@ export function StarProvider({ children }: { children: ReactNode }) {
       const canCreateFile = version === "4.0" || version === "5.0";
       const fileOutputType = canCreateFile ? requestedFile : null;
 
+      let accumulatedLocalText = "";
       const patch = (fn: (m: Message) => Message) =>
         setConversations((cs) =>
           cs.map((c) =>
@@ -684,6 +688,8 @@ export function StarProvider({ children }: { children: ReactNode }) {
     setMode,
     webSearch: settings.webSearch,
     setWebSearch,
+    localAI: settings.localAI,
+    setLocalAI,
     activeId,
     active,
     setActiveId,
