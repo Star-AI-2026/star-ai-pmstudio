@@ -545,7 +545,21 @@ export function StarProvider({ children }: { children: ReactNode }) {
         }
       } catch (err) {
         if ((err as Error)?.name !== "AbortError") {
-          patch((m) => ({ ...m, error: "Something went wrong. Please try again." }));
+          const message = err instanceof Error ? err.message : "";
+          const internetUnavailable = settings.localAI && (
+            typeof navigator === "undefined" ||
+            !navigator.onLine ||
+            message === "LOCAL_AI_INTERNET_UNAVAILABLE" ||
+            err instanceof TypeError
+          );
+          patch((m) => ({
+            ...m,
+            error: internetUnavailable
+              ? settings.uiLanguage === "fa"
+                ? "اتصال اینترنت برقرار نیست یا سرور مدل در دسترس نیست. اتصال را بررسی کنید و دوباره تلاش کنید."
+                : "Internet is unavailable or the model host cannot be reached. Check your connection and try again."
+              : "Something went wrong. Please try again.",
+          }));
         }
       } finally {
         abortRef.current = null;
