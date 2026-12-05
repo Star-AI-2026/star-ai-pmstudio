@@ -23,7 +23,7 @@ const MAX_FILES = 6;
 type Uploading = { id: string; name: string; progress: number };
 
 export function Composer() {
-  const { version, settings, stream, sendMessage, stopGenerating, webSearch, setWebSearch } =
+  const { version, settings, stream, sendMessage, stopGenerating, webSearch, setWebSearch, localAI, setLocalAI } =
     useStar();
   const meta = VERSIONS[version];
   const { t, dir } = useI18n();
@@ -256,6 +256,20 @@ export function Composer() {
           >
             <Globe className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">{t("Web")}</span>
+          </button>
+          <button
+            onClick={() => setLocalAI(!localAI)}
+            aria-pressed={localAI}
+            className={cn(
+              "flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] font-medium transition-colors",
+              localAI
+                ? "border-transparent bg-brand-gradient text-primary-foreground"
+                : "border-border text-muted-foreground hover:bg-secondary",
+            )}
+            title={localAI ? "Local AI enabled — internet required" : "Use on-device Qwen model"}
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-current" />
+            <span>Local AI</span>
           </button>
 
           <span className="ml-1 hidden truncate rounded-full border border-border px-2.5 py-1 text-[11px] text-muted-foreground lg:inline">
