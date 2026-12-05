@@ -68,6 +68,7 @@ export type Settings = {
   language: string;
   uiLanguage: "fa" | "en" | "ar";
   webSearch: boolean;
+  localAI: boolean;
   colorMode: "dark" | "light" | "system";
   animations: boolean;
   blur: boolean;
@@ -91,6 +92,7 @@ export const DEFAULT_SETTINGS: Settings = {
   language: "auto",
   uiLanguage: "en",
   webSearch: false,
+  localAI: false,
   colorMode: "dark",
   animations: true,
   blur: true,
