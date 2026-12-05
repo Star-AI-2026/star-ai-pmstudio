@@ -22,13 +22,22 @@ type WebLLMEngine = {
   unload?: () => Promise<void>;
 };
 
+type WebLLMModelRecord = {
+  model_id: string;
+  model?: string;
+  model_lib?: string;
+  [key: string]: unknown;
+};
+
 type WebLLMModule = {
   prebuiltAppConfig: {
-    model_list: Array<{ model_id: string }>;
+    model_list: WebLLMModelRecord[];
+    [key: string]: unknown;
   };
   CreateMLCEngine: (
     modelId: string,
     options?: {
+      appConfig?: WebLLMModule["prebuiltAppConfig"];
       initProgressCallback?: (progress: LocalAIProgress) => void;
     },
   ) => Promise<WebLLMEngine>;
@@ -81,9 +90,34 @@ async function chooseModel(webllm: WebLLMModule): Promise<string> {
   throw new Error("LOCAL_MODEL_NOT_AVAILABLE");
 }
 
+function isDesktopRuntime(): boolean {
+  return typeof navigator !== "undefined" && /Electron/i.test(navigator.userAgent);
+}
+
+function getModelAppConfig(webllm: WebLLMModule, modelId: string) {
+  if (!isDesktopRuntime()) return webllm.prebuiltAppConfig;
+
+  const modelFolder = modelId === LOCAL_AI_MODEL.id ? "q4f16" : "q4f32";
+  const localModelUrl = new URL(
+    import.meta.env.BASE_URL + "local-ai-models/" + modelFolder + "/",
+    window.location.origin,
+  ).toString();
+
+  // Desktop releases ship both quantized variants inside the app's web resources.
+  // Keep the upstream model library URL from WebLLM's prebuilt record; internet
+  // is intentionally required by Star-AI while Local AI is enabled.
+  return {
+    ...webllm.prebuiltAppConfig,
+    model_list: webllm.prebuiltAppConfig.model_list.map((record) =>
+      record.model_id === modelId ? { ...record, model: localModelUrl } : record,
+    ),
+  };
+}
+
 /**
  * Initializes the local model once per page session.
- * The model weights are fetched from the model host and cached by WebLLM.
+ * Windows desktop releases use model weights bundled into the application update.
+ * Browser users outside the desktop app use the upstream WebLLM model host.
  */
 export async function initializeLocalAI(
   onProgress?: (progress: LocalAIProgress) => void,
@@ -98,7 +132,8 @@ export async function initializeLocalAI(
     const webllm = await loadWebLLM();
     const modelId = await chooseModel(webllm);
     const engine = await webllm.CreateMLCEngine(modelId, {
-      initProgressCallback: (progress) => onProgress?.(progress),
+      appConfig: getModelAppConfig(webllm, modelId),
+      ...(onProgress ? { initProgressCallback: onProgress } : {}),
     });
     activeEngine = engine;
     return engine;
