@@ -2,7 +2,7 @@
  * Star-AI local model configuration.
  *
  * Qwen runs on the user's device through WebLLM/WebGPU.
- * Windows desktop releases bundle both quantized variants with the app update.
+ * Windows full Setup installs both quantized variants into persistent user data; Delta updates preserve them.
  */
 export const LOCAL_AI_MODEL = {
   id: "Qwen2.5-0.5B-Instruct-q4f16_1-MLC",
