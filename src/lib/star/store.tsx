@@ -14,6 +14,7 @@ import { CHAT_ENDPOINT, IMAGE_GENERATION_ENDPOINT } from "@/lib/api-base";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { VERSION_CATALOG, type StarVersion } from "@/lib/ai/versions";
 import { createGeneratedFile } from "@/lib/star/generated-files";
+import { initializeLocalAI, streamLocalAI } from "@/lib/local-ai/engine";
 import { detectFileGenerationRequest, detectImageGenerationPrompt } from "@/lib/star/request-intent";
 import {
   DEFAULT_SETTINGS,
@@ -331,6 +332,60 @@ export function StarProvider({ children }: { children: ReactNode }) {
         );
 
       try {
+        if (settings.localAI) {
+          if (typeof navigator === "undefined" || !navigator.onLine) {
+            patch((m) => ({ ...m, error: settings.uiLanguage === "fa" ? "اتصال اینترنت برقرار نیست. برای استفاده از Local AI ابتدا اینترنت را وصل کنید." : "No internet connection. Connect to the internet to use Local AI." }));
+            return;
+          }
+          if (history.some((message) => message.attachments?.length)) {
+            patch((m) => ({ ...m, error: settings.uiLanguage === "fa" ? "در حال حاضر Local AI فقط از پیام متنی پشتیبانی می‌کند؛ فایل‌ها و تصاویر را در این حالت ارسال نکنید." : "Local AI currently supports text-only messages. Remove attachments and try again." }));
+            return;
+          }
+          if (imagePrompt || requestedFile) {
+            patch((m) => ({ ...m, error: settings.uiLanguage === "fa" ? "ساخت تصویر و فایل هنوز در حالت Local AI پشتیبانی نمی‌شود." : "Image and file generation are not available in Local AI yet." }));
+            return;
+          }
+          if (settings.webSearch) {
+            patch((m) => ({ ...m, error: settings.uiLanguage === "fa" ? "جست‌وجوی وب برای Local AI هنوز به موتور جست‌وجو متصل نشده است. دکمه Web را خاموش کنید یا از حالت آنلاین معمولی استفاده کنید." : "Web Search is not connected to Local AI yet. Turn off Web or switch to the standard online AI mode." }));
+            return;
+          }
+          setStream({ conversationId, busy: true, status: settings.uiLanguage === "fa" ? "در حال بررسی اینترنت و آماده‌سازی مدل…" : "Checking internet and preparing the model…" });
+          const runtimeCheck = await fetch("https://esm.sh/@mlc-ai/web-llm@0.2.84", {
+            method: "HEAD",
+            mode: "cors",
+            cache: "no-store",
+            signal: controller.signal,
+          });
+          if (!runtimeCheck.ok) throw new Error("LOCAL_AI_INTERNET_UNAVAILABLE");
+          await initializeLocalAI((progress) => {
+            const percent = Math.max(0, Math.min(100, Math.round(progress.progress * 100)));
+            setStream({ conversationId, busy: true, status: settings.uiLanguage === "fa" ? `در حال دانلود مدل Qwen: ${percent}%` : `Downloading Qwen model: ${percent}%` });
+          });
+          setStream({ conversationId, busy: true, status: settings.uiLanguage === "fa" ? "در حال تولید پاسخ با Qwen…" : "Generating with Qwen…" });
+          const languageInstruction = settings.language && settings.language !== "auto"
+            ? `Reply in ${settings.language}.`
+            : settings.uiLanguage === "fa" ? "Reply in Persian." : settings.uiLanguage === "ar" ? "Reply in Arabic." : "Reply in the same language as the user's message.";
+          const systemContent = [
+            "You are Star-AI, a helpful assistant. Be accurate, clear, and honest about uncertainty.",
+            languageInstruction,
+            `Response style: ${settings.style}.`,
+            settings.memoryEnabled && memories.length ? `Relevant user memories:\\n${memories.map((memory) => memory.text).join("\\n")}` : "",
+          ].filter(Boolean).join("\\n\\n");
+          await streamLocalAI(
+            [
+              { role: "system", content: systemContent },
+              ...history.map((message) => ({ role: message.role, content: message.content })),
+            ],
+            (token) => {
+              accumulatedLocalText += token;
+              patch((m) => ({ ...m, content: m.content + token }));
+            },
+            { signal: controller.signal },
+          );
+          if (!accumulatedLocalText.trim()) patch((m) => ({ ...m, error: "Local AI didn't return a response. Please try again." }));
+          return;
+        }
+
         if (imagePrompt && !canGenerateImage) {
           patch((m) => ({ ...m, error: "Image generation is available from Star-AI 3.0 onward. Switch to Star-AI 3.0 or newer and try again." }));
           return;
@@ -500,6 +555,7 @@ export function StarProvider({ children }: { children: ReactNode }) {
       settings.style,
       settings.mode,
       settings.webSearch,
+      settings.localAI,
       settings.assistantName,
       settings.language,
       settings.uiLanguage,
