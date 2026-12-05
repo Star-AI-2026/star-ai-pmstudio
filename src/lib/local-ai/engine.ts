@@ -103,7 +103,7 @@ function getModelAppConfig(webllm: WebLLMModule, modelId: string) {
     window.location.origin,
   ).toString();
 
-  // Desktop releases ship both quantized variants inside the app's web resources.
+  // Desktop releases serve both quantized variants from a persistent per-user model folder.
   // Keep the upstream model library URL from WebLLM's prebuilt record; internet
   // is intentionally required by Star-AI while Local AI is enabled.
   return {
@@ -116,7 +116,7 @@ function getModelAppConfig(webllm: WebLLMModule, modelId: string) {
 
 /**
  * Initializes the local model once per page session.
- * Windows desktop releases use model weights bundled into the application update.
+ * Windows desktop releases use model weights stored outside the executable so Delta updates preserve them.
  * Browser users outside the desktop app use the upstream WebLLM model host.
  */
 export async function initializeLocalAI(
