@@ -11,14 +11,14 @@ First local inference milestone for Star-AI, using Qwen2.5-0.5B-Instruct and Web
 
 1. Local AI is an explicit option in the chat composer and is off by default.
 2. Before each Local AI request, Star-AI checks browser connectivity and reaches the model runtime host; without internet, generation is blocked with a connection message.
-3. The browser checks WebGPU and selects the f16 or f32 prebuilt model variant.
-4. WebLLM downloads the quantized model weights on first use and manages its browser cache; later sessions can reuse the cached weights.
+3. The app checks WebGPU and selects the f16 or f32 model variant.
+4. Windows desktop releases bundle both model variants inside the application update, so the weights are installed with the update instead of being downloaded separately on first use. Browser users outside the desktop app still load model weights from the upstream model host.
 5. Prompts and generated tokens stay in the browser; local text generation does not call the Star-AI chat API.
 
 ## Requirements and limitations
 
 - A WebGPU-capable browser and compatible graphics driver are required.
-- The first model download is roughly 1 GB; exact size depends on the selected quantization.
+- The Windows desktop update includes both Qwen model variants (about 580 MB combined before installer compression), increasing update and installation size.
 - Local AI currently supports text-only prompts. Attachments, image generation, downloadable file generation, and Web Search are not connected to the local engine; Web Search must be switched off while Local AI is selected.
 - The existing online Star-AI provider and its Web Search behavior remain available when Local AI is switched off.
 - Qwen2.5-0.5B is a small starter model. It is not expected to match the quality of the existing cloud models.
