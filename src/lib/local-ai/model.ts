@@ -2,7 +2,7 @@
  * Star-AI local model configuration.
  *
  * Qwen runs on the user's device through WebLLM/WebGPU.
- * Model weights are downloaded on first use and cached by the browser.
+ * Windows desktop releases bundle both quantized variants with the app update.
  */
 export const LOCAL_AI_MODEL = {
   id: "Qwen2.5-0.5B-Instruct-q4f16_1-MLC",
