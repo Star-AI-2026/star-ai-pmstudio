@@ -41,6 +41,7 @@ const fa: Record<string, string> = {
   "Attach file": "پیوست فایل",
   "Stop generating": "توقف تولید پاسخ",
   "Send message": "ارسال پیام",
+  "Offline mode — your saved conversations are available to view. Connect to the internet to send new messages.": "حالت آفلاین — گفتگوهای ذخیره‌شده فقط برای مشاهده در دسترس هستند. برای ارسال پیام جدید به اینترنت متصل شوید.",
   "Stop voice input": "توقف ورودی صوتی",
   "Start voice input": "شروع ورودی صوتی",
   "Listening…": "در حال گوش‌دادن…",
