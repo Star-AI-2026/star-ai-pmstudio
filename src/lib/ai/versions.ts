@@ -296,12 +296,9 @@ export const VERSIONS: Record<StarVersion, VersionMeta> = {
   }
 };
 
-export const VERSION_LIST: VersionMeta[] = [
-  VERSIONS["2.0"],
-  VERSIONS["3.0"],
-  VERSIONS["4.0"],
-  VERSIONS["5.0"],
-];
+export const VERSION_LIST: VersionMeta[] = (
+  Object.values(VERSIONS) as VersionMeta[]
+).filter((version) => isEditionVersionVisible(version.id));
 
 /* ------------------------------------------------------------------ *
  * Version catalog â€” the SINGLE source of truth for which Star-AI
@@ -333,7 +330,7 @@ export type VersionCatalogEntry = {
   enabled: boolean;
 };
 
-export const VERSION_CATALOG: VersionCatalogEntry[] = [
+const ALL_VERSION_CATALOG: VersionCatalogEntry[] = [
   {
     id: "2.0",
     name: "Star-AI 2.0",
@@ -398,6 +395,10 @@ export const VERSION_CATALOG: VersionCatalogEntry[] = [
     enabled: false,
   },
 ];
+
+export const VERSION_CATALOG: VersionCatalogEntry[] = ALL_VERSION_CATALOG.filter((entry) =>
+  isEditionVersionVisible(entry.id),
+);
 
 export const UNLOCKED_VERSIONS = VERSION_CATALOG.filter((v) => v.enabled);
 export const LOCKED_VERSIONS = VERSION_CATALOG.filter((v) => !v.enabled);
