@@ -157,7 +157,7 @@ export function StarProvider({ children }: { children: ReactNode }) {
     setSettings({
       ...data.settings,
       uiLanguage: accountLanguage,
-      localAI: IS_LITE_EDITION || IS_LITE_PLUS_EDITION ? false : data.settings.localAI,
+      localAI: IS_LITE_EDITION ? false : data.settings.localAI,
       blur: IS_LITE_PLUS_EDITION ? data.settings.blur : data.settings.blur,
       liquidGlass: IS_LITE_PLUS_EDITION || !data.settings.blur ? false : data.settings.liquidGlass,
       liquidGlassStyle: IS_LITE_EDITION ? "old" : data.settings.liquidGlassStyle === "new" ? "new" : "old",
@@ -235,7 +235,7 @@ export function StarProvider({ children }: { children: ReactNode }) {
   const updateSettings = useCallback((patch: Partial<Settings>) => {
     setSettings((s) => {
       const next = { ...s, ...patch };
-      if (IS_LITE_EDITION || IS_LITE_PLUS_EDITION) next.localAI = false;
+      if (IS_LITE_EDITION) next.localAI = false;
       if (IS_LITE_PLUS_EDITION) next.liquidGlass = false;
       if (IS_LITE_PLUS_EDITION && isCeleron) next.blur = false;
       if (!next.blur) next.liquidGlass = false;
