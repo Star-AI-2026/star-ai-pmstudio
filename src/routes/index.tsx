@@ -6,6 +6,7 @@ import { StarApp } from "@/components/star/StarApp";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider, useAuth } from "@/lib/auth/AuthProvider";
 import { StarProvider } from "@/lib/star/store";
+import { IS_LITE_PLUS_EDITION } from "@/lib/edition";
 
 export const Route = createFileRoute("/")({
   ssr: false,
@@ -31,14 +32,14 @@ export const Route = createFileRoute("/")({
 });
 
 function Gate() {
-  const { loading, session } = useAuth();
+  const { loading, session, offlineAccess } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!loading && !session) void navigate({ to: "/auth", replace: true });
-  }, [loading, session, navigate]);
+    if (!loading && !session && !(IS_LITE_PLUS_EDITION && offlineAccess)) void navigate({ to: "/auth", replace: true });
+  }, [loading, session, offlineAccess, navigate]);
 
-  if (loading || !session) {
+  if (loading || (!session && !(IS_LITE_PLUS_EDITION && offlineAccess))) {
     return (
       <div className="flex h-dvh items-center justify-center">
         <Loader2 className="h-6 w-6 animate-spin text-primary" />
