@@ -80,5 +80,10 @@ export function getDesktopBridge(): StarDesktopBridge | null {
  * This prevents incorrect BASE_URL values from causing 404 errors.
  */
 export function versionJsonUrl(): string {
-  return `https://star-ai-2026.github.io/star-ai-pmstudio/version.json?t=${Date.now()}`;
+  const policyFile = STAR_AI_EDITION === "lite"
+    ? "lite-version.json"
+    : STAR_AI_EDITION === "liteplus"
+      ? "lite-plus-version.json"
+      : "version.json";
+  return `https://star-ai-2026.github.io/star-ai-pmstudio/${policyFile}?t=${Date.now()}`;
 }
