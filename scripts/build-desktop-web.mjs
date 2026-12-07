@@ -9,7 +9,7 @@ import { execSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-const [, , outArg, version = ""] = process.argv;
+const [, , outArg, version = "", edition = "full"] = process.argv;
 if (!outArg) {
   console.error("Usage: node scripts/build-desktop-web.mjs <electron-project-dir> [version]");
   process.exit(1);
@@ -33,6 +33,7 @@ execSync("npm run build", {
   env: {
     ...process.env,
     STAR_AI_BASE: "/star-ai-pmstudio/",
+    VITE_STAR_AI_EDITION: edition,
     VITE_STAR_AI_API_BASE: process.env.VITE_STAR_AI_API_BASE || "https://star-ai-pmstudio.lovable.app",
   },
 });
@@ -95,4 +96,4 @@ writeFileSync(
   join(webDir, "web-build.json"),
   JSON.stringify({ desktopVersion: version, builtAt: new Date().toISOString() }, null, 2),
 );
-console.log(`[desktop] web build copied to ${webDir} (10-second updater watcher included)`);
+console.log(`[desktop] web build copied to ${webDir} (edition=${edition}, 10-second updater watcher included)`);
