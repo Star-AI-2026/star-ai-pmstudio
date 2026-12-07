@@ -22,6 +22,7 @@ export type Profile = {
 
 type AuthContextValue = {
   loading: boolean;
+  offlineAccess: boolean;
   session: Session | null;
   user: User | null;
   profile: Profile | null;
@@ -32,6 +33,12 @@ type AuthContextValue = {
   updateDisplayName: (name: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
 };
+
+const OFFLINE_AUTH_KEY = "star-ai:offline-auth:v1";
+
+function hasCachedOfflineAuthorization(): boolean {
+  try { return Boolean(window.localStorage.getItem(OFFLINE_AUTH_KEY)); } catch { return false; }
+}
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -63,21 +70,59 @@ function providerOf(user: User): string {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
+  const [offlineAccess, setOfflineAccess] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const ensuring = useRef<string | null>(null);
 
   useEffect(() => {
+    const cacheAuthorization = (next: Session | null) => {
+      if (next?.user?.id) {
+        try { window.localStorage.setItem(OFFLINE_AUTH_KEY, next.user.id); } catch { /* storage unavailable */ }
+        setOfflineAccess(false);
+      } else if (typeof navigator !== "undefined" && !navigator.onLine) {
+        setOfflineAccess(hasCachedOfflineAuthorization());
+      } else {
+        setOfflineAccess(false);
+      }
+    };
+
     const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
       setSession(next);
+      cacheAuthorization(next);
       if (!next) setProfile(null);
       setLoading(false);
     });
+
     void supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
+      cacheAuthorization(data.session);
+      setLoading(false);
+    }).catch(() => {
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        setOfflineAccess(hasCachedOfflineAuthorization());
+      }
       setLoading(false);
     });
-    return () => sub.subscription.unsubscribe();
+
+    const onOffline = () => {
+      if (hasCachedOfflineAuthorization()) setOfflineAccess(true);
+    };
+    const onOnline = () => {
+      void supabase.auth.getSession().then(({ data }) => {
+        setSession(data.session);
+        cacheAuthorization(data.session);
+        if (!data.session) setOfflineAccess(false);
+      }).catch(() => setOfflineAccess(false));
+    };
+    window.addEventListener("offline", onOffline);
+    window.addEventListener("online", onOnline);
+
+    return () => {
+      sub.subscription.unsubscribe();
+      window.removeEventListener("offline", onOffline);
+      window.removeEventListener("online", onOnline);
+    };
   }, []);
 
   const user = session?.user ?? null;
@@ -150,9 +195,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut();
-    setProfile(null);
-    setSession(null);
+    try {
+      await supabase.auth.signOut();
+    } finally {
+      try { window.localStorage.removeItem(OFFLINE_AUTH_KEY); } catch { /* ignore */ }
+      setOfflineAccess(false);
+      setProfile(null);
+      setSession(null);
+    }
   }, []);
 
   const displayName = useMemo(
@@ -162,6 +212,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value: AuthContextValue = {
     loading,
+    offlineAccess,
     session,
     user,
     profile,
