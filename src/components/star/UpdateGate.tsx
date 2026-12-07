@@ -16,6 +16,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { IS_LITE_PLUS_EDITION } from "@/lib/edition";
+
 import {
   getDesktopBridge,
   versionJsonUrl,
@@ -85,7 +87,14 @@ export function UpdateGate({ children }: { children: ReactNode }) {
         policy: null,
         decision: null,
       });
+      return;
+    }
 
+    // Lite+ must keep previously authorized local chat history accessible
+    // while offline. Update polling resumes on the next online event.
+    if (IS_LITE_PLUS_EDITION && typeof navigator !== "undefined" && !navigator.onLine) {
+      const version = await bridge.getVersion().catch(() => null);
+      setState({ s: "ready", version, policy: null, decision: null });
       return;
     }
 
@@ -137,12 +146,21 @@ export function UpdateGate({ children }: { children: ReactNode }) {
         error
       );
 
-      setState({ s: "error" });
+      if (IS_LITE_PLUS_EDITION) {
+        const version = await bridge.getVersion().catch(() => null);
+        setState({ s: "ready", version, policy: null, decision: null });
+      } else {
+        setState({ s: "error" });
+      }
     }
   }, []);
 
   useEffect(() => {
     void check();
+    if (!IS_LITE_PLUS_EDITION) return;
+    const onOnline = () => void check();
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
   }, [check]);
 
   const startUpdate = async (
