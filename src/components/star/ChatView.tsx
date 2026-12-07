@@ -15,7 +15,7 @@ import { useStar } from "@/lib/star/store";
 import { useI18n } from "@/lib/star/i18n";
 
 export function ChatView({ onOpenSidebar }: { onOpenSidebar: () => void }) {
-  const { active, version, stream, settings, regenerate, editMessage, clearConversation } =
+  const { active, version, stream, settings, regenerate, editMessage, clearConversation, offlineReadOnly } =
     useStar();
   const meta = VERSIONS[version];
   const { t, dir } = useI18n();
@@ -179,8 +179,14 @@ export function ChatView({ onOpenSidebar }: { onOpenSidebar: () => void }) {
         )}
       </div>
 
-            <AdBanner className="shrink-0" />
-      <Composer />
+            {!offlineReadOnly && <AdBanner className="shrink-0" />}
+      {offlineReadOnly ? (
+        <div className="mx-4 mb-3 rounded-xl border border-border bg-secondary/60 px-4 py-3 text-center text-xs text-muted-foreground">
+          {t("Offline mode — your saved conversations are available to view. Connect to the internet to send new messages.")}
+        </div>
+      ) : (
+        <Composer />
+      )}
       <UpdateCheckerDialog open={updateCheckerOpen} cachedDecision={cachedUpdateDecision} onDecision={(decision) => { setCachedUpdateDecision(decision); setUpdateAvailableVersion(decision.kind === "none" ? null : decision.target); }} onClose={() => setUpdateCheckerOpen(false)} />
     </div>
   );
