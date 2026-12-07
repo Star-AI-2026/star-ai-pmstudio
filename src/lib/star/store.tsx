@@ -714,7 +714,7 @@ export function StarProvider({ children }: { children: ReactNode }) {
 
   const editMessage = useCallback(
     async (messageId: string, text: string) => {
-      if (!activeId) return;
+      if (offlineReadOnly || !activeId) return;
       const convo = conversations.find((c) => c.id === activeId);
       if (!convo) return;
       const idx = convo.messages.findIndex((m) => m.id === messageId);
@@ -725,7 +725,7 @@ export function StarProvider({ children }: { children: ReactNode }) {
       setConversations((cs) => cs.map((c) => (c.id === activeId ? { ...c, messages: msgs, updatedAt: Date.now() } : c)));
       await run(activeId, msgs, responseVersion);
     },
-    [activeId, conversations, run, settings.version],
+    [activeId, conversations, run, settings.version, offlineReadOnly],
   );
 
   const value: StarContextValue = {
