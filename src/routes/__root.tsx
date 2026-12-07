@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { UpdateGate } from "@/components/star/UpdateGate";
+import { STAR_AI_EDITION } from "@/lib/edition";
 
 function NotFoundComponent() {
   return (
@@ -84,15 +85,22 @@ function ErrorComponent({
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
+  head: () => {
+    const productName = STAR_AI_EDITION === "lite"
+      ? "Star-AI Lite"
+      : STAR_AI_EDITION === "liteplus"
+        ? "Star-AI Lite+"
+        : "Star-AI";
+    const description = productName + " — advanced AI assistant.";
+    return {
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Star-AI" },
-      { name: "description", content: "Star-AI — advanced AI assistant in two generations." },
-      { name: "author", content: "Star-AI" },
-      { property: "og:title", content: "Star-AI" },
-      { property: "og:description", content: "Star-AI — advanced AI assistant in two generations." },
+      { title: productName },
+      { name: "description", content: description },
+      { name: "author", content: productName },
+      { property: "og:title", content: productName },
+      { property: "og:description", content: description },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -109,7 +117,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", href: `${import.meta.env.BASE_URL}favicon.ico`, type: "image/x-icon" },
     ],
-  }),
+    };
+  },
 
   shellComponent: RootShell,
   component: RootComponent,
