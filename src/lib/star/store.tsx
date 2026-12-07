@@ -13,6 +13,7 @@ import type { AIMode } from "@/lib/ai/modes";
 import { CHAT_ENDPOINT, IMAGE_GENERATION_ENDPOINT } from "@/lib/api-base";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { VERSION_CATALOG, type StarVersion } from "@/lib/ai/versions";
+import { EDITION_DEFAULT_VERSION, IS_LITE_EDITION, IS_LITE_PLUS_EDITION, isEditionVersionVisible } from "@/lib/edition";
 import { createGeneratedFile } from "@/lib/star/generated-files";
 import { initializeLocalAI, streamLocalAI } from "@/lib/local-ai/engine";
 import { detectFileGenerationRequest, detectImageGenerationPrompt } from "@/lib/star/request-intent";
@@ -77,6 +78,7 @@ type StreamState = {
 
 type StarContextValue = {
   hydrated: boolean;
+  isCeleron: boolean;
   settings: Settings;
   updateSettings: (patch: Partial<Settings>) => void;
   version: StarVersion;
@@ -131,6 +133,7 @@ export function StarProvider({ children }: { children: ReactNode }) {
   const languageStorageKey = `star-ai:ui-language:${user?.id ?? "guest"}`;
   const languageLoadedForRef = useRef("");
   const [hydrated, setHydrated] = useState(false);
+  const [isCeleron, setIsCeleron] = useState(false);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [memories, setMemories] = useState<Memory[]>([]);
@@ -149,18 +152,40 @@ export function StarProvider({ children }: { children: ReactNode }) {
     } catch {
       // Keep English as the first-visit default when storage is unavailable.
     }
+    const storedVersion = data.settings.defaultVersion ?? data.settings.version;
+    const safeVersion = isEditionVersionVisible(storedVersion) ? storedVersion : EDITION_DEFAULT_VERSION;
     setSettings({
       ...data.settings,
       uiLanguage: accountLanguage,
-      liquidGlass: data.settings.blur ? data.settings.liquidGlass : false,
-      liquidGlassStyle: data.settings.liquidGlassStyle === "new" ? "new" : "old",
-      version: data.settings.defaultVersion ?? data.settings.version,
+      localAI: IS_LITE_EDITION || IS_LITE_PLUS_EDITION ? false : data.settings.localAI,
+      blur: IS_LITE_PLUS_EDITION ? data.settings.blur : data.settings.blur,
+      liquidGlass: IS_LITE_PLUS_EDITION || !data.settings.blur ? false : data.settings.liquidGlass,
+      liquidGlassStyle: IS_LITE_EDITION ? "old" : data.settings.liquidGlassStyle === "new" ? "new" : "old",
+      version: safeVersion as StarVersion,
+      defaultVersion: safeVersion as StarVersion,
     });
     setConversations(data.conversations);
     setMemories(data.memories);
     setFolders(data.folders);
     setHydrated(true);
   }, [languageStorageKey]);
+
+  useEffect(() => {
+    if (!IS_LITE_PLUS_EDITION || !window.starDesktop?.getHardwareInfo) return;
+    let cancelled = false;
+    void window.starDesktop.getHardwareInfo().then((info) => {
+      if (cancelled) return;
+      const detectedCeleron = /celeron/i.test(info.cpuName || "");
+      setIsCeleron(detectedCeleron);
+      if (detectedCeleron) {
+        setSettings((current) => ({ ...current, blur: false, liquidGlass: false }));
+      }
+    }).catch(() => {
+      // Hardware detection failure never enables a forbidden setting on Lite+.
+      setIsCeleron(false);
+    });
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -210,13 +235,18 @@ export function StarProvider({ children }: { children: ReactNode }) {
   const updateSettings = useCallback((patch: Partial<Settings>) => {
     setSettings((s) => {
       const next = { ...s, ...patch };
+      if (IS_LITE_EDITION || IS_LITE_PLUS_EDITION) next.localAI = false;
+      if (IS_LITE_PLUS_EDITION) next.liquidGlass = false;
+      if (IS_LITE_PLUS_EDITION && isCeleron) next.blur = false;
       if (!next.blur) next.liquidGlass = false;
+      if (IS_LITE_EDITION) next.liquidGlassStyle = "old";
       return next;
     });
-  }, []);
+  }, [isCeleron]);
 
   const setVersion = useCallback(
     (v: StarVersion) => {
+      if (!isEditionVersionVisible(v)) return;
       setSettings((s) => (s.version === v ? s : { ...s, version: v }));
       setSwitching(true);
       window.setTimeout(() => setSwitching(false), 900);
@@ -684,6 +714,7 @@ export function StarProvider({ children }: { children: ReactNode }) {
 
   const value: StarContextValue = {
     hydrated,
+    isCeleron,
     settings,
     updateSettings,
     version: settings.version,
