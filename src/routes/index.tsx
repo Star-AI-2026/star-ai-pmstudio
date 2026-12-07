@@ -6,28 +6,26 @@ import { StarApp } from "@/components/star/StarApp";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider, useAuth } from "@/lib/auth/AuthProvider";
 import { StarProvider } from "@/lib/star/store";
-import { IS_LITE_PLUS_EDITION } from "@/lib/edition";
+import { IS_LITE_PLUS_EDITION, STAR_AI_EDITION } from "@/lib/edition";
 
 export const Route = createFileRoute("/")({
   ssr: false,
-  head: () => ({
-    meta: [
-      { title: "Star-AI — Advanced AI assistant with two generations" },
-      {
-        name: "description",
-        content:
-          "Star-AI is an AI assistant with two generations: Star-AI 2.0 for everyday tasks and Star-AI 3.0 for advanced reasoning, coding, analysis and file understanding.",
-      },
-      { property: "og:title", content: "Star-AI — Advanced AI assistant" },
-      {
-        property: "og:description",
-        content:
-          "Switch between Star-AI 2.0 and Star-AI 3.0: two generations of one assistant, each with its own theme, capabilities and AI configuration.",
-      },
+  head: () => {
+    const productName = STAR_AI_EDITION === "lite"
+      ? "Star-AI Lite"
+      : STAR_AI_EDITION === "liteplus"
+        ? "Star-AI Lite+"
+        : "Star-AI";
+    const description = productName + " — advanced AI assistant.";
+    return { meta: [
+      { title: productName + " — Advanced AI assistant" },
+      { name: "description", content: description },
+      { property: "og:title", content: productName + " — Advanced AI assistant" },
+      { property: "og:description", content: description },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+    ] };
+  },
   component: Index,
 });
 
