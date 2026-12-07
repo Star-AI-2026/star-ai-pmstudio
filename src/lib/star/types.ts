@@ -1,5 +1,6 @@
 import type { AIMode } from "@/lib/ai/modes";
 import type { ResponseStyle, StarVersion } from "@/lib/ai/versions";
+import { EDITION_DEFAULT_VERSION, IS_LITE_PLUS_EDITION } from "@/lib/edition";
 import type { GeneratedFile } from "./generated-files";
 
 export type Attachment = {
@@ -84,8 +85,8 @@ export type Settings = {
 };
 
 export const DEFAULT_SETTINGS: Settings = {
-  version: "5.0",
-  defaultVersion: "5.0",
+  version: EDITION_DEFAULT_VERSION as StarVersion,
+  defaultVersion: EDITION_DEFAULT_VERSION as StarVersion,
   style: "balanced",
   mode: "general",
   assistantName: "",
@@ -96,7 +97,7 @@ export const DEFAULT_SETTINGS: Settings = {
   colorMode: "dark",
   animations: true,
   blur: true,
-  liquidGlass: true,
+  liquidGlass: !IS_LITE_PLUS_EDITION,
   liquidGlassStyle: "old",
   particles: true,
   backgroundIntensity: 70,
