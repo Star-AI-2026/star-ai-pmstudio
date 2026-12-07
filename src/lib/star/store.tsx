@@ -80,6 +80,7 @@ type StarContextValue = {
   hydrated: boolean;
   isCeleron: boolean;
   hardwareChecked: boolean;
+  offlineReadOnly: boolean;
   settings: Settings;
   updateSettings: (patch: Partial<Settings>) => void;
   version: StarVersion;
@@ -130,7 +131,8 @@ export function useStar() {
 }
 
 export function StarProvider({ children }: { children: ReactNode }) {
-  const { displayName, user } = useAuth();
+  const { displayName, user, offlineAccess } = useAuth();
+  const offlineReadOnly = IS_LITE_PLUS_EDITION && offlineAccess;
   const languageStorageKey = `star-ai:ui-language:${user?.id ?? "guest"}`;
   const languageLoadedForRef = useRef("");
   const [hydrated, setHydrated] = useState(false);
@@ -333,6 +335,7 @@ export function StarProvider({ children }: { children: ReactNode }) {
   /** Core generation loop: posts history to the secure backend and streams back. */
   const run = useCallback(
     async (conversationId: string, history: Message[], version: StarVersion) => {
+      if (offlineReadOnly) return;
       const assistantId = uid();
       const controller = new AbortController();
       abortRef.current = controller;
@@ -615,11 +618,13 @@ export function StarProvider({ children }: { children: ReactNode }) {
       settings.assistantName,
       settings.language,
       settings.uiLanguage,
+      offlineReadOnly,
     ],
   );
 
   const sendMessage = useCallback(
     async (text: string, attachments?: Attachment[]) => {
+      if (offlineReadOnly) return;
       const trimmed = text.trim();
       if (!trimmed && !attachments?.length) return;
       const version = settings.version;
@@ -666,12 +671,12 @@ export function StarProvider({ children }: { children: ReactNode }) {
 
       await run(conversationId, history, version);
     },
-    [activeId, conversations, run, settings.version, settings.mode],
+    [activeId, conversations, run, settings.version, settings.mode, offlineReadOnly],
   );
 
   const regenerate = useCallback(
     async (messageId?: string) => {
-      if (!activeId) return;
+      if (offlineReadOnly || !activeId) return;
       const convo = conversations.find((c) => c.id === activeId);
       if (!convo) return;
 
@@ -704,7 +709,7 @@ export function StarProvider({ children }: { children: ReactNode }) {
 
       await run(activeId, history, responseVersion);
     },
-    [activeId, conversations, run, settings.version],
+    [activeId, conversations, run, settings.version, offlineReadOnly],
   );
 
   const editMessage = useCallback(
@@ -727,6 +732,7 @@ export function StarProvider({ children }: { children: ReactNode }) {
     hydrated,
     isCeleron,
     hardwareChecked,
+    offlineReadOnly,
     settings,
     updateSettings,
     version: settings.version,
