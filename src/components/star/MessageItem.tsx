@@ -40,12 +40,14 @@ export function MessageItem({
   streaming,
   onRegenerate,
   onEdit,
+  readOnly = false,
   autoSpeak = false,
 }: {
   message: Message;
   streaming: boolean;
   onRegenerate: () => void;
   onEdit: (text: string) => void;
+  readOnly?: boolean;
   autoSpeak?: boolean;
 }) {
   const { t, dir } = useI18n();
@@ -141,13 +143,13 @@ export function MessageItem({
           <button onClick={copy} className="hover:text-foreground" aria-label={t("Copy message")}>
             {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
           </button>
-          <button
+          {!readOnly && (<button
             onClick={() => setEditing((e) => !e)}
             className="hover:text-foreground"
             aria-label={t("Edit message")}
           >
             {editing ? <X className="h-3.5 w-3.5" /> : <Pencil className="h-3.5 w-3.5" />}
-          </button>
+          </button>)}
         </div>
       </div>
     );
@@ -176,12 +178,12 @@ export function MessageItem({
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
           <div>
             <p>{message.error}</p>
-            <button
+            {!readOnly && (<button
               onClick={onRegenerate}
               className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1 text-xs hover:bg-secondary"
             >
               <RefreshCw className="h-3 w-3" /> Retry
-            </button>
+            </button>)}
           </div>
         </div>
       ) : empty && streaming ? (
@@ -280,13 +282,13 @@ export function MessageItem({
           <button onClick={copy} className="hover:text-foreground" aria-label={t("Copy response")}>
             {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
           </button>
-          <button
+          {!readOnly && (<button
             onClick={onRegenerate}
             className="hover:text-foreground"
             aria-label={t("Regenerate response")}
           >
             <RefreshCw className="h-3.5 w-3.5" />
-          </button>
+          </button>)}
           {tts.supported() && (
             <button
               onClick={toggleSpeak}
