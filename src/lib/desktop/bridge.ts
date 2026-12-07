@@ -29,6 +29,7 @@ export type StarDesktopBridge = {
   externalUpdateWatcher?: boolean;
 
   getVersion: () => Promise<string>;
+  getHardwareInfo?: () => Promise<{ cpuName: string; gpuNames: string[] }>;
 
   downloadAndInstall: (
     req: DownloadRequest
