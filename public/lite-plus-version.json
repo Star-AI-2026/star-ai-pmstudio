@@ -1,0 +1,43 @@
+{
+  "stable": {
+    "version": "2.100.0",
+    "minimumVersion": "1.0.0",
+    "releaseNotes": [
+      "Initial independent edition release."
+    ],
+    "setup": {
+      "fileName": "",
+      "downloadUrl": "",
+      "sha256": ""
+    },
+    "delta": {
+      "fileName": "",
+      "downloadUrl": "",
+      "sha256": ""
+    }
+  },
+  "beta": {
+    "version": "2.100.1",
+    "minimumVersion": "1.0.0",
+    "releaseNotes": [
+      "Initial independent edition release."
+    ],
+    "setup": {
+      "fileName": "",
+      "downloadUrl": "",
+      "sha256": ""
+    },
+    "delta": {
+      "fileName": "",
+      "downloadUrl": "",
+      "sha256": ""
+    }
+  },
+  "policies": {
+    "stableToStable": "disabled",
+    "stableToBeta": "disabled",
+    "betaToBeta": "disabled",
+    "betaToStable": "disabled"
+  },
+  "featureRequirements": {}
+}
