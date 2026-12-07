@@ -67,7 +67,7 @@ function Toggle({ on, onChange, disabled = false }: { on: boolean; onChange: (v:
 }
 
 export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { settings, updateSettings, memories, addMemory, deleteMemory, clearMemories, conversations, isCeleron } =
+  const { settings, updateSettings, memories, addMemory, deleteMemory, clearMemories, conversations, isCeleron, hardwareChecked } =
     useStar();
   const [section, setSection] = useState<Section>("General");
   const [memoryDraft, setMemoryDraft] = useState("");
@@ -222,7 +222,7 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
                 <Toggle on={settings.animations} onChange={(v) => updateSettings({ animations: v })} />
               </Row>
               <Row label={t("Blur")} hint={t("Enable background blur effects")}>
-                <Toggle on={settings.blur && !isCeleron} disabled={IS_LITE_PLUS_EDITION && isCeleron} onChange={(v) => updateSettings({ blur: v, ...(v ? {} : { liquidGlass: false }) })} />
+                <Toggle on={settings.blur && !isCeleron} disabled={IS_LITE_PLUS_EDITION && (!hardwareChecked || isCeleron)} onChange={(v) => updateSettings({ blur: v, ...(v ? {} : { liquidGlass: false }) })} />
               </Row>
               {!IS_LITE_PLUS_EDITION && <Row label={t("Liquid Glass")} hint={t("Enable translucent liquid glass surfaces")}>
                 <Toggle on={settings.blur && settings.liquidGlass} disabled={!settings.blur} onChange={(v) => updateSettings({ liquidGlass: v })} />
