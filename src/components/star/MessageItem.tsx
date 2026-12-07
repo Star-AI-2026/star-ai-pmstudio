@@ -57,6 +57,10 @@ export function MessageItem({
   const [draft, setDraft] = useState(message.content);
   const isUser = message.role === "user";
 
+  useEffect(() => {
+    if (readOnly) setEditing(false);
+  }, [readOnly]);
+
   const copy = () => {
     void navigator.clipboard.writeText(message.content);
     setCopied(true);
