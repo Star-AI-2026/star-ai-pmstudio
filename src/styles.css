@@ -816,3 +816,18 @@ html:not(.dark) {
 :root[data-star-animations="on"] .liquid-glass-style-picker {
   animation: liquid-glass-options-in 190ms cubic-bezier(.2,.8,.2,1) both;
 }
+
+
+/* Lite+ has no Liquid Glass feature. Blur remains independently controlled. */
+:root[data-star-edition="liteplus"] .glass,
+:root[data-star-edition="liteplus"] [data-liquid-glass="true"] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+:root[data-star-edition="liteplus"] .glass::before,
+:root[data-star-edition="liteplus"] [data-liquid-glass="true"]::before,
+:root[data-star-edition="liteplus"] .liquid-glass-style-picker {
+  display: none !important;
+  content: none !important;
+}
