@@ -250,21 +250,23 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
                       <span className="block font-semibold">{t("Old version")}</span>
                       <span className="mt-1 block text-[10px] opacity-70">{t("Current Liquid Glass appearance")}</span>
                     </button>
-{!IS_LITE_EDITION && (                    <button
-                      type="button"
-                      role="radio"
-                      aria-checked={settings.liquidGlassStyle === "new"}
-                      onClick={() => updateSettings({ liquidGlassStyle: "new" })}
-                      className={cn(
-                        "liquid-glass-choice liquid-glass-choice-new rounded-xl border px-3 py-2.5 text-start text-xs transition-all",
-                        settings.liquidGlassStyle === "new"
-                          ? "border-white/40 bg-white/10 text-foreground shadow-sm"
-                          : "border-border bg-background/20 text-muted-foreground hover:bg-secondary/70",
-                      )}
-                    >
-                      <span className="block font-semibold">{t("New version")}</span>
-                      <span className="mt-1 block text-[10px] opacity-70">{t("Refractive glass appearance")}</span>
-                    </button>)}
+{!IS_LITE_EDITION && (
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={settings.liquidGlassStyle === "new"}
+                        onClick={() => updateSettings({ liquidGlassStyle: "new" })}
+                        className={cn(
+                          "liquid-glass-choice liquid-glass-choice-new rounded-xl border px-3 py-2.5 text-start text-xs transition-all",
+                          settings.liquidGlassStyle === "new"
+                            ? "border-white/40 bg-white/10 text-foreground shadow-sm"
+                            : "border-border bg-background/20 text-muted-foreground hover:bg-secondary/70",
+                        )}
+                      >
+                        <span className="block font-semibold">{t("New version")}</span>
+                        <span className="mt-1 block text-[10px] opacity-70">{t("Refractive glass appearance")}</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               )}
