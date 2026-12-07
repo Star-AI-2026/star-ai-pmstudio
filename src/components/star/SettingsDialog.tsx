@@ -7,6 +7,7 @@ import { RESPONSE_STYLES, VERSION_LIST, type ResponseStyle, type StarVersion } f
 import { useStar } from "@/lib/star/store";
 import { useI18n } from "@/lib/star/i18n";
 import { cn } from "@/lib/utils";
+import { IS_LITE_EDITION, IS_LITE_PLUS_EDITION } from "@/lib/edition";
 
 const SECTIONS = [
   "General",
@@ -66,7 +67,7 @@ function Toggle({ on, onChange, disabled = false }: { on: boolean; onChange: (v:
 }
 
 export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { settings, updateSettings, memories, addMemory, deleteMemory, clearMemories, conversations } =
+  const { settings, updateSettings, memories, addMemory, deleteMemory, clearMemories, conversations, isCeleron } =
     useStar();
   const [section, setSection] = useState<Section>("General");
   const [memoryDraft, setMemoryDraft] = useState("");
@@ -221,12 +222,12 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
                 <Toggle on={settings.animations} onChange={(v) => updateSettings({ animations: v })} />
               </Row>
               <Row label={t("Blur")} hint={t("Enable background blur effects")}>
-                <Toggle on={settings.blur} onChange={(v) => updateSettings({ blur: v, ...(v ? {} : { liquidGlass: false }) })} />
+                <Toggle on={settings.blur && !isCeleron} disabled={IS_LITE_PLUS_EDITION && isCeleron} onChange={(v) => updateSettings({ blur: v, ...(v ? {} : { liquidGlass: false }) })} />
               </Row>
-              <Row label={t("Liquid Glass")} hint={t("Enable translucent liquid glass surfaces")}>
+              {!IS_LITE_PLUS_EDITION && <Row label={t("Liquid Glass")} hint={t("Enable translucent liquid glass surfaces")}>
                 <Toggle on={settings.blur && settings.liquidGlass} disabled={!settings.blur} onChange={(v) => updateSettings({ liquidGlass: v })} />
-              </Row>
-              {settings.blur && settings.liquidGlass && (
+              </Row>}
+              {!IS_LITE_PLUS_EDITION && settings.blur && settings.liquidGlass && (
                 <div
                   className="liquid-glass-style-picker ml-2 mb-3 mt-1 rounded-2xl border border-border/70 bg-background/20 p-3 sm:ml-4"
                   role="group"
@@ -249,7 +250,7 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
                       <span className="block font-semibold">{t("Old version")}</span>
                       <span className="mt-1 block text-[10px] opacity-70">{t("Current Liquid Glass appearance")}</span>
                     </button>
-                    <button
+{!IS_LITE_EDITION && (                    <button
                       type="button"
                       role="radio"
                       aria-checked={settings.liquidGlassStyle === "new"}
@@ -263,7 +264,7 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
                     >
                       <span className="block font-semibold">{t("New version")}</span>
                       <span className="mt-1 block text-[10px] opacity-70">{t("Refractive glass appearance")}</span>
-                    </button>
+                    </button>)}
                   </div>
                 </div>
               )}
