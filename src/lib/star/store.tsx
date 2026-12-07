@@ -188,8 +188,9 @@ export function StarProvider({ children }: { children: ReactNode }) {
       }));
       setHardwareChecked(true);
     }).catch(() => {
-      // Keep Blur off if hardware detection is inconclusive; fail closed.
-      setIsCeleron(false);
+      // Treat unknown hardware as restricted so Lite+ Blur cannot be enabled
+      // when the CPU check fails.
+      setIsCeleron(true);
       setHardwareChecked(true);
       setSettings((current) => ({ ...current, blur: false, liquidGlass: false }));
     });
