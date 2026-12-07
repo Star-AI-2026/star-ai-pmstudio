@@ -16,6 +16,7 @@ import { useStar } from "@/lib/star/store";
 import type { Attachment } from "@/lib/star/types";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/star/i18n";
+import { IS_LITE_EDITION } from "@/lib/edition";
 
 const MAX_CHARS = 24000;
 const MAX_FILES = 6;
@@ -257,7 +258,7 @@ export function Composer() {
             <Globe className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">{t("Web")}</span>
           </button>
-          <button
+{!IS_LITE_EDITION && (          <button
             onClick={() => setLocalAI(!localAI)}
             aria-pressed={localAI}
             className={cn(
@@ -270,7 +271,7 @@ export function Composer() {
           >
             <span className="h-1.5 w-1.5 rounded-full bg-current" />
             <span>Local AI</span>
-          </button>
+          </button>)}
 
           <span className="ml-1 hidden truncate rounded-full border border-border px-2.5 py-1 text-[11px] text-muted-foreground lg:inline">
             {meta.badge}
