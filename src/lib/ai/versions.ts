@@ -1,3 +1,5 @@
+import { isEditionVersionVisible } from "@/lib/edition";
+
 /**
  * Client-safe metadata for Star-AI generations.
  * No secrets or provider model IDs â€” the backend alone decides which model runs.
