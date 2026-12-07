@@ -170,6 +170,7 @@ export function ChatView({ onOpenSidebar }: { onOpenSidebar: () => void }) {
                 message={m}
                 streaming={stream.busy && i === active.messages.length - 1}
                 autoSpeak={settings.autoSpeak}
+                readOnly={offlineReadOnly}
                 onRegenerate={() => void regenerate(m.id)}
                 onEdit={(text) => void editMessage(m.id, text)}
               />
