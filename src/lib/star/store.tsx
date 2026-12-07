@@ -79,6 +79,7 @@ type StreamState = {
 type StarContextValue = {
   hydrated: boolean;
   isCeleron: boolean;
+  hardwareChecked: boolean;
   settings: Settings;
   updateSettings: (patch: Partial<Settings>) => void;
   version: StarVersion;
@@ -134,6 +135,8 @@ export function StarProvider({ children }: { children: ReactNode }) {
   const languageLoadedForRef = useRef("");
   const [hydrated, setHydrated] = useState(false);
   const [isCeleron, setIsCeleron] = useState(false);
+  const [hardwareChecked, setHardwareChecked] = useState(!IS_LITE_PLUS_EDITION);
+  const savedBlurSettingRef = useRef(false);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [memories, setMemories] = useState<Memory[]>([]);
@@ -152,13 +155,14 @@ export function StarProvider({ children }: { children: ReactNode }) {
     } catch {
       // Keep English as the first-visit default when storage is unavailable.
     }
+    savedBlurSettingRef.current = Boolean(data.settings.blur);
     const storedVersion = data.settings.defaultVersion ?? data.settings.version;
     const safeVersion = isEditionVersionVisible(storedVersion) ? storedVersion : EDITION_DEFAULT_VERSION;
     setSettings({
       ...data.settings,
       uiLanguage: accountLanguage,
       localAI: IS_LITE_EDITION ? false : data.settings.localAI,
-      blur: data.settings.blur,
+      blur: IS_LITE_PLUS_EDITION ? false : data.settings.blur,
       liquidGlass: IS_LITE_PLUS_EDITION || !data.settings.blur ? false : data.settings.liquidGlass,
       liquidGlassStyle: IS_LITE_EDITION ? "old" : data.settings.liquidGlassStyle === "new" ? "new" : "old",
       version: safeVersion as StarVersion,
@@ -177,12 +181,17 @@ export function StarProvider({ children }: { children: ReactNode }) {
       if (cancelled) return;
       const detectedCeleron = /celeron/i.test(info.cpuName || "");
       setIsCeleron(detectedCeleron);
-      if (detectedCeleron) {
-        setSettings((current) => ({ ...current, blur: false, liquidGlass: false }));
-      }
+      setSettings((current) => ({
+        ...current,
+        blur: detectedCeleron ? false : savedBlurSettingRef.current,
+        liquidGlass: false,
+      }));
+      setHardwareChecked(true);
     }).catch(() => {
-      // Hardware detection failure never enables a forbidden setting on Lite+.
+      // Keep Blur off if hardware detection is inconclusive; fail closed.
       setIsCeleron(false);
+      setHardwareChecked(true);
+      setSettings((current) => ({ ...current, blur: false, liquidGlass: false }));
     });
     return () => { cancelled = true; };
   }, []);
@@ -716,6 +725,7 @@ export function StarProvider({ children }: { children: ReactNode }) {
   const value: StarContextValue = {
     hydrated,
     isCeleron,
+    hardwareChecked,
     settings,
     updateSettings,
     version: settings.version,
