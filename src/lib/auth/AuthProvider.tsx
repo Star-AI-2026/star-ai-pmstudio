@@ -80,10 +80,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (next?.user?.id) {
         try { window.localStorage.setItem(OFFLINE_AUTH_KEY, next.user.id); } catch { /* storage unavailable */ }
         setOfflineAccess(false);
-      } else if (typeof navigator !== "undefined" && !navigator.onLine) {
-        setOfflineAccess(hasCachedOfflineAuthorization());
       } else {
-        setOfflineAccess(false);
+        // A prior successful sign-in authorizes local-only access to cached chats.
+        // Explicit sign-out removes this marker.
+        setOfflineAccess(hasCachedOfflineAuthorization());
       }
     };
 
@@ -99,9 +99,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       cacheAuthorization(data.session);
       setLoading(false);
     }).catch(() => {
-      if (typeof navigator !== "undefined" && !navigator.onLine) {
-        setOfflineAccess(hasCachedOfflineAuthorization());
-      }
+      setOfflineAccess(hasCachedOfflineAuthorization());
       setLoading(false);
     });
 
@@ -112,7 +110,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       void supabase.auth.getSession().then(({ data }) => {
         setSession(data.session);
         cacheAuthorization(data.session);
-        if (!data.session) setOfflineAccess(false);
+        // Keep local-only access when a previously signed-in account has no
+      // refreshable session; the app still cannot call authenticated APIs.
       }).catch(() => setOfflineAccess(false));
     };
     window.addEventListener("offline", onOffline);
