@@ -13,7 +13,7 @@ import type { AIMode } from "@/lib/ai/modes";
 import { CHAT_ENDPOINT, IMAGE_GENERATION_ENDPOINT } from "@/lib/api-base";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { VERSION_CATALOG, type StarVersion } from "@/lib/ai/versions";
-import { EDITION_DEFAULT_VERSION, IS_LITE_EDITION, IS_LITE_PLUS_EDITION, isEditionVersionVisible } from "@/lib/edition";
+import { EDITION_DEFAULT_VERSION, IS_LITE_EDITION, IS_LITE_PLUS_EDITION, STAR_AI_EDITION, isEditionVersionVisible } from "@/lib/edition";
 import { createGeneratedFile } from "@/lib/star/generated-files";
 import { initializeLocalAI, streamLocalAI } from "@/lib/local-ai/engine";
 import { detectFileGenerationRequest, detectImageGenerationPrompt } from "@/lib/star/request-intent";
@@ -158,7 +158,7 @@ export function StarProvider({ children }: { children: ReactNode }) {
       ...data.settings,
       uiLanguage: accountLanguage,
       localAI: IS_LITE_EDITION ? false : data.settings.localAI,
-      blur: IS_LITE_PLUS_EDITION ? data.settings.blur : data.settings.blur,
+      blur: data.settings.blur,
       liquidGlass: IS_LITE_PLUS_EDITION || !data.settings.blur ? false : data.settings.liquidGlass,
       liquidGlassStyle: IS_LITE_EDITION ? "old" : data.settings.liquidGlassStyle === "new" ? "new" : "old",
       version: safeVersion as StarVersion,
@@ -213,6 +213,7 @@ export function StarProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (typeof document === "undefined") return;
     const root = document.documentElement;
+    root.dataset["starEdition"] = STAR_AI_EDITION;
     root.dataset["starVersion"] = settings.version === "5.0" ? "5" : settings.version === "4.0" ? "4" : settings.version === "3.0" ? "3" : "2";
     root.dataset["starVersionTheme"] =
       VERSION_CATALOG.find((v) => v.id === settings.version)?.theme ?? "tech-blue";
