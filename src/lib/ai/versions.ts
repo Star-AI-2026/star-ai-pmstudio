@@ -317,7 +317,7 @@ export type StarVersionId =
   | "5.0"
   | "programming"
   | "5.5"
-  | "5.6";
+  | "6.2";
 
 export type VersionCatalogEntry = {
   id: StarVersionId;
@@ -388,8 +388,8 @@ const ALL_VERSION_CATALOG: VersionCatalogEntry[] = [
     enabled: false,
   },
   {
-    id: "5.6",
-    name: "Star-AI 5.6",
+    id: "6.2",
+    name: "Star-AI 6.2",
     emoji: "🌌",
     subtitle: "Flagship deep space",
     theme: "deep-space",
@@ -414,7 +414,7 @@ export function isRuntimeVersion(id: StarVersionId): id is StarVersion {
   return (id === "2.0" || id === "3.0" || id === "4.0" || id === "5.0") && isVersionUnlocked(id);
 }
 
-/** Display label for a version id, e.g. "Star-AI 5.6". */
+/** Display label for a version id, e.g. "Star-AI 6.2". */
 export function versionName(id: StarVersionId): string {
   return VERSION_CATALOG.find((v) => v.id === id)?.name ?? `Star-AI ${id}`;
 }
