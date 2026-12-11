@@ -4,7 +4,7 @@
 //   node scripts/build-desktop-web.mjs <path-to-electron-project> [version]
 //
 // Uses the exact same static build as GitHub Pages (base /star-ai-pmstudio/,
-// API on the Lovable deployment), so behaviour matches the website.
+// API on the Star-AI production Cloudflare Worker), so behaviour matches the website.
 import { execSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -34,7 +34,7 @@ execSync("npm run build", {
     ...process.env,
     STAR_AI_BASE: "/star-ai-pmstudio/",
     VITE_STAR_AI_EDITION: edition,
-    VITE_STAR_AI_API_BASE: process.env.VITE_STAR_AI_API_BASE || "https://star-ai-pmstudio.lovable.app",
+    VITE_STAR_AI_API_BASE: process.env.VITE_STAR_AI_API_BASE || "https://star-ai-gemini-api.star-ai-official-2026.workers.dev",
   },
 });
 
@@ -72,6 +72,26 @@ writeFileSync(builtIndex, builtHtml, "utf8");
 const updaterTagPattern = /<script\b[^>]*src=["']\/star-ai-pmstudio\/update-watch\.js["'][^>]*><\/script>/i;
 if (!existsSync(join(webDir, "update-watch.js")) || !updaterTagPattern.test(builtHtml)) {
   throw new Error("The desktop web build does not include the automatic updater watcher");
+}
+
+// Validate every same-origin asset referenced by the generated HTML before
+// packaging. This prevents a Windows installer with missing CSS/JS chunks,
+// which can otherwise appear as an empty or black window at startup.
+const localAssetReferences = [...builtHtml.matchAll(/(?:src|href)=["']([^"']+)["']/gi)]
+  .map((match) => match[1])
+  .filter((value) => value.startsWith("/star-ai-pmstudio/"))
+  .map((value) => value.split(/[?#]/, 1)[0]);
+for (const assetUrl of localAssetReferences) {
+  let relativeAsset;
+  try {
+    relativeAsset = decodeURIComponent(assetUrl.slice("/star-ai-pmstudio/".length));
+  } catch {
+    throw new Error(`Invalid encoded desktop asset URL: ${assetUrl}`);
+  }
+  const assetPath = join(webDir, relativeAsset);
+  if (!existsSync(assetPath)) {
+    throw new Error(`Desktop web build references a missing local asset: ${assetUrl}`);
+  }
 }
 
 // Ensure the freshly built React bundle contains the listeners that receive

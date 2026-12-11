@@ -16,7 +16,7 @@ export const IS_LITE_PLUS_EDITION = STAR_AI_EDITION === "liteplus";
 const HIDDEN_VERSIONS: Record<StarAIEdition, ReadonlySet<string>> = {
   full: new Set(),
   lite: new Set(["2.0", "5.5"]),
-  liteplus: new Set(["2.0", "5.0", "5.5"]),
+  liteplus: new Set(["2.0", "5.0", "5.5", "6.2"]),
 };
 
 export function isEditionVersionVisible(id: string): boolean {
