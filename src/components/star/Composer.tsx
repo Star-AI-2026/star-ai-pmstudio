@@ -16,7 +16,6 @@ import { useStar } from "@/lib/star/store";
 import type { Attachment } from "@/lib/star/types";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/star/i18n";
-import { IS_LITE_EDITION } from "@/lib/edition";
 
 const MAX_CHARS = 24000;
 const MAX_FILES = 6;
@@ -24,8 +23,7 @@ const MAX_FILES = 6;
 type Uploading = { id: string; name: string; progress: number };
 
 export function Composer() {
-  const { version, settings, stream, sendMessage, stopGenerating, webSearch, setWebSearch, localAI, setLocalAI } =
-    useStar();
+  const { version, settings, stream, sendMessage, stopGenerating, webSearch, setWebSearch } = useStar();
   const meta = VERSIONS[version];
   const { t, dir } = useI18n();
   const [text, setText] = useState("");
@@ -119,7 +117,7 @@ export function Composer() {
   return (
     <div
       dir={dir}
-      className="mx-auto w-full max-w-3xl px-3 pb-4 sm:px-4 sm:pb-6"
+      className="mx-auto w-full max-w-4xl px-3 pb-3 sm:px-5 sm:pb-5"
       onDragOver={(e) => {
         e.preventDefault();
         setDragging(true);
@@ -184,7 +182,7 @@ export function Composer() {
 
       <div
         className={cn(
-          "glass rounded-3xl p-2 shadow-glow transition-all duration-500",
+          "glass rounded-[26px] border border-white/10 bg-background/70 p-3 shadow-[0_18px_48px_rgba(0,0,0,0.22)] transition-all duration-300",
           dragging && "ring-2 ring-primary",
           dictation.listening && "ring-2 ring-accent",
         )}
@@ -211,10 +209,10 @@ export function Composer() {
           placeholder={
             dictation.listening ? t("Listening…") : `${t("Message Star-AI")} ${version}…`
           }
-          className="max-h-60 w-full resize-none bg-transparent px-3 py-2.5 text-sm outline-none placeholder:text-muted-foreground"
+          className="min-h-12 max-h-60 w-full resize-none bg-transparent px-3 py-3 text-sm leading-6 outline-none placeholder:text-muted-foreground"
         />
 
-        <div className="flex flex-wrap items-center gap-1 px-1 pb-0.5">
+        <div className="flex flex-wrap items-center gap-2 px-1 pb-0.5">
           <input
             ref={fileRef}
             type="file"
@@ -258,22 +256,7 @@ export function Composer() {
             <Globe className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">{t("Web")}</span>
           </button>
-{!IS_LITE_EDITION && (
-            <button
-              onClick={() => setLocalAI(!localAI)}
-              aria-pressed={localAI}
-              className={cn(
-                "flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] font-medium transition-colors",
-                localAI
-                  ? "border-transparent bg-brand-gradient text-primary-foreground"
-                  : "border-border text-muted-foreground hover:bg-secondary",
-              )}
-              title={localAI ? "Local AI enabled — internet required" : "Use on-device Qwen model"}
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-current" />
-              <span>Local AI</span>
-            </button>
-          )}
+
 
           <span className="ml-1 hidden truncate rounded-full border border-border px-2.5 py-1 text-[11px] text-muted-foreground lg:inline">
             {meta.badge}
