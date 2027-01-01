@@ -29,6 +29,7 @@ import {
 } from "./types";
 
 const KEY = "star-ai:state:v1";
+const LITE_PLUS_BLUR_MIGRATION_KEY = "star-ai:liteplus-blur-default-v1";
 
 type Persisted = {
   settings: Settings;
@@ -157,15 +158,31 @@ export function StarProvider({ children }: { children: ReactNode }) {
     } catch {
       // Keep English as the first-visit default when storage is unavailable.
     }
-    savedBlurSettingRef.current = Boolean(data.settings.blur);
+    // Lite+ previously forced Blur off while hardware detection was pending.
+    // That temporary value could be persisted before detection completed, making
+    // Blur stay off on every later launch. Migrate existing Lite+ installs once
+    // to the normal on-by-default setting; after migration, respect the user's
+    // saved preference and let the hardware check disable it on Celeron systems.
+    let initialBlur = Boolean(data.settings.blur);
+    if (IS_LITE_PLUS_EDITION) {
+      try {
+        if (window.localStorage.getItem(LITE_PLUS_BLUR_MIGRATION_KEY) !== "1") {
+          initialBlur = DEFAULT_SETTINGS.blur;
+          window.localStorage.setItem(LITE_PLUS_BLUR_MIGRATION_KEY, "1");
+        }
+      } catch {
+        initialBlur = DEFAULT_SETTINGS.blur;
+      }
+    }
+    savedBlurSettingRef.current = initialBlur;
     const storedVersion = data.settings.defaultVersion ?? data.settings.version;
     const safeVersion = isEditionVersionVisible(storedVersion) ? storedVersion : EDITION_DEFAULT_VERSION;
     setSettings({
       ...data.settings,
       uiLanguage: accountLanguage,
       localAI: IS_LITE_EDITION ? false : data.settings.localAI,
-      blur: IS_LITE_PLUS_EDITION ? false : data.settings.blur,
-      liquidGlass: IS_LITE_PLUS_EDITION || !data.settings.blur ? false : data.settings.liquidGlass,
+      blur: initialBlur,
+      liquidGlass: IS_LITE_PLUS_EDITION || !initialBlur ? false : data.settings.liquidGlass,
       liquidGlassStyle: IS_LITE_EDITION ? "old" : data.settings.liquidGlassStyle === "new" ? "new" : "old",
       version: safeVersion as StarVersion,
       defaultVersion: safeVersion as StarVersion,
