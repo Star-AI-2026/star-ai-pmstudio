@@ -180,7 +180,8 @@ export function StarProvider({ children }: { children: ReactNode }) {
     setSettings({
       ...data.settings,
       uiLanguage: accountLanguage,
-      localAI: IS_LITE_EDITION ? false : data.settings.localAI,
+      // Local AI is no longer exposed in the chat composer; clear any old saved toggle.
+      localAI: false,
       // Keep Blur off until CPU detection completes; Celeron devices must never flash it on.
       blur: IS_LITE_PLUS_EDITION ? false : initialBlur,
       liquidGlass: IS_LITE_PLUS_EDITION || !initialBlur ? false : data.settings.liquidGlass,
