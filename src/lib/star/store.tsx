@@ -199,7 +199,9 @@ export function StarProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     void window.starDesktop.getHardwareInfo().then((info) => {
       if (cancelled) return;
-      const detectedCeleron = /\bCeleron\b/i.test(String(info.cpuName || ""));
+      const cpuName = String(info.cpuName || "").trim();
+      // Fail closed: unidentified CPUs stay Blur-disabled, and every Celeron tier is blocked.
+      const detectedCeleron = !cpuName || /\bCeleron\b/i.test(cpuName);
       setIsCeleron(detectedCeleron);
       setSettings((current) => ({
         ...current,
