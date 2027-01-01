@@ -33,7 +33,7 @@ const STYLE_INSTRUCTIONS: Record<ResponseStyle, string> = {
   detailed: "Be thorough and well-structured, with headings and examples where useful.",
 };
 
-function baseIdentity(version: StarVersion | "5.0 Beta") {
+function baseIdentity(version: StarVersion | "5.0 Beta" | "Programming") {
   return [
     `You are Star-AI ${version}, an AI assistant on the Star-AI platform.`,
     `Refer to yourself as "Star-AI ${version}".`,
@@ -56,6 +56,24 @@ export function getVersionConfig(version: StarVersion): VersionRuntimeConfig {
       ].join(" "),
     };
   }
+  if (version === "programming") {
+    return {
+      model: process.env["STAR_AI_PROGRAMMING_MODEL"] || process.env["STAR_AI_4_MODEL"] || DEFAULT_MODEL,
+      reasoningEffort: "high",
+      reasoningSummary: "auto",
+      systemPrompt: [
+        ...baseIdentity("Programming"),
+        "You are Star-AI Programming, a dedicated software engineering assistant.",
+        "Prioritize correct, maintainable, secure and production-ready code.",
+        "Understand the user's existing stack and conventions before proposing changes.",
+        "For debugging, identify the likely root cause before suggesting a minimal, verifiable fix.",
+        "For architecture, explain trade-offs and provide practical implementation steps.",
+        "Never claim that code was executed or tested unless an actual tool result confirms it.",
+        "When requirements are ambiguous, state assumptions and ask only for essential missing details.",
+      ].join(" "),
+    };
+  }
+
   if (version === "4.0") {
   return {
     model: process.env["STAR_AI_4_MODEL"] || DEFAULT_MODEL,

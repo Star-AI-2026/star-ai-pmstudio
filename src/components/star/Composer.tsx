@@ -60,7 +60,7 @@ export function Composer() {
     const imageRequest = detectImageGenerationPrompt(text);
     const fileRequest = detectFileGenerationRequest(text);
     if (imageRequest && !meta.supportsImages) {
-      toast.error(t("Image generation is available from Star-AI 3.0 onward."));
+      toast.error(t("Image generation is not available in this Star-AI version."));
       return;
     }
     if (fileRequest && !meta.supportsFileCreation) {

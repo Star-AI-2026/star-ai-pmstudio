@@ -185,6 +185,8 @@ export function StarProvider({ children }: { children: ReactNode }) {
       // Keep Blur off until CPU detection completes; Celeron devices must never flash it on.
       blur: IS_LITE_PLUS_EDITION ? false : initialBlur,
       liquidGlass: IS_LITE_PLUS_EDITION || !initialBlur ? false : data.settings.liquidGlass,
+      animations: IS_LITE_PLUS_EDITION ? false : data.settings.animations,
+      particles: IS_LITE_PLUS_EDITION ? false : data.settings.particles,
       liquidGlassStyle: IS_LITE_EDITION ? "old" : data.settings.liquidGlassStyle === "new" ? "new" : "old",
       version: safeVersion as StarVersion,
       defaultVersion: safeVersion as StarVersion,
@@ -247,7 +249,7 @@ export function StarProvider({ children }: { children: ReactNode }) {
     if (typeof document === "undefined") return;
     const root = document.documentElement;
     root.dataset["starEdition"] = STAR_AI_EDITION;
-    root.dataset["starVersion"] = settings.version === "5.0" ? "5" : settings.version === "4.0" ? "4" : settings.version === "3.0" ? "3" : "2";
+    root.dataset["starVersion"] = settings.version === "5.0" ? "5" : settings.version === "4.0" || settings.version === "programming" ? "4" : settings.version === "3.0" ? "3" : "2";
     root.dataset["starVersionTheme"] =
       VERSION_CATALOG.find((v) => v.id === settings.version)?.theme ?? "tech-blue";
     root.dataset["starAnim"] = settings.animations ? "on" : "off";
@@ -270,7 +272,11 @@ export function StarProvider({ children }: { children: ReactNode }) {
     setSettings((s) => {
       const next = { ...s, ...patch };
       if (IS_LITE_EDITION) next.localAI = false;
-      if (IS_LITE_PLUS_EDITION) next.liquidGlass = false;
+      if (IS_LITE_PLUS_EDITION) {
+        next.liquidGlass = false;
+        next.animations = false;
+        next.particles = false;
+      }
       if (IS_LITE_PLUS_EDITION && isCeleron) next.blur = false;
       if (!next.blur) next.liquidGlass = false;
       if (IS_LITE_EDITION) next.liquidGlassStyle = "old";
@@ -281,7 +287,7 @@ export function StarProvider({ children }: { children: ReactNode }) {
   const setVersion = useCallback(
     (v: StarVersion) => {
       if (!isEditionVersionVisible(v)) return;
-      setSettings((s) => (s.version === v ? s : { ...s, version: v }));
+      setSettings((s) => (s.version === v ? s : { ...s, version: v, ...(v === "programming" ? { mode: "coding" as const } : {}) }));
       setSwitching(true);
       window.setTimeout(() => setSwitching(false), 900);
     },
@@ -386,8 +392,8 @@ export function StarProvider({ children }: { children: ReactNode }) {
       const lastUserText = [...history].reverse().find((message) => message.role === "user")?.content ?? "";
       const imagePrompt = detectImageGenerationPrompt(lastUserText);
       const requestedFile = detectFileGenerationRequest(lastUserText);
-      const canGenerateImage = version !== "2.0";
-      const canCreateFile = version === "4.0" || version === "5.0";
+      const canGenerateImage = version !== "2.0" && version !== "programming";
+      const canCreateFile = version === "4.0" || version === "5.0" || version === "programming";
       const fileOutputType = canCreateFile ? requestedFile : null;
 
       let accumulatedLocalText = "";
@@ -457,7 +463,7 @@ export function StarProvider({ children }: { children: ReactNode }) {
           return;
         }
         if (requestedFile && !canCreateFile) {
-          patch((m) => ({ ...m, error: "Downloadable file creation is available from Star-AI 4.0 onward. Switch to Star-AI 4.0 or 5.0 Beta and try again." }));
+          patch((m) => ({ ...m, error: "Downloadable file creation is available in Star-AI 4.0, 5.0 Beta and Programming." }));
           return;
         }
 

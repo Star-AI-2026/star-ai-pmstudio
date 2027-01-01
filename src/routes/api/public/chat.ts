@@ -30,7 +30,7 @@ const AttachmentSchema = z.object({
 
 const BodySchema = z.object({
   // The client picks a VERSION, never a model name. The server maps it.
-  version: z.enum(["2.0", "3.0", "4.0", "5.0"]),
+  version: z.enum(["2.0", "3.0", "4.0", "5.0", "programming"]),
   fileOutputType: z.enum(["docx", "pptx", "pdf", "xlsx", "csv", "txt"]).optional(),
   style: z
     .enum(["balanced", "creative", "precise", "friendly", "professional", "short", "detailed"])
@@ -121,7 +121,7 @@ try {
   );
 }
 
-        if (parsed.fileOutputType && parsed.version !== "4.0" && parsed.version !== "5.0") {
+        if (parsed.fileOutputType && parsed.version !== "4.0" && parsed.version !== "5.0" && parsed.version !== "programming") {
           return new Response(
             JSON.stringify({ error: "Downloadable file creation is available from Star-AI 4.0 onward." }),
             { status: 403, headers: CORS },

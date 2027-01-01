@@ -192,6 +192,17 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
 
           {section === "Appearance" && (
             <div>
+              {IS_LITE_PLUS_EDITION ? (
+                <Row label={t("Blur")} hint={t("Enable background blur effects")}>
+                  <Toggle
+                    on={settings.blur && !isCeleron}
+                    disabled={!hardwareChecked || isCeleron}
+                    onChange={(v) => updateSettings({ blur: v, liquidGlass: false })}
+                  />
+                </Row>
+              ) : (
+                <>
+
               <Row label={t("Color mode")}>
                 <div className="flex gap-1 rounded-xl border border-border p-1">
                   {(["dark", "light", "system"] as const).map((m) => (
@@ -273,6 +284,8 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
               <Row label={t("Particle effects")}>
                 <Toggle on={settings.particles} onChange={(v) => updateSettings({ particles: v })} />
               </Row>
+                </>
+              )}
             </div>
           )}
 

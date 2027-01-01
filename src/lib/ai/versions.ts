@@ -1,11 +1,11 @@
-import { isEditionVersionVisible } from "@/lib/edition";
+import { IS_LITE_PLUS_EDITION, isEditionVersionVisible } from "@/lib/edition";
 
 /**
  * Client-safe metadata for Star-AI generations.
  * No secrets or provider model IDs â€” the backend alone decides which model runs.
  */
 
-export type StarVersion = "2.0" | "3.0" | "4.0" | "5.0";
+export type StarVersion = "2.0" | "3.0" | "4.0" | "5.0" | "programming";
 
 export type GeneratedFileKind = "docx" | "pptx" | "pdf" | "xlsx" | "csv" | "txt";
 
@@ -251,6 +251,58 @@ export const VERSIONS: Record<StarVersion, VersionMeta> = {
     supportsFiles: true,
     supportsFileCreation: true,
   },
+  "programming": {
+    id: "programming",
+    name: "Star-AI Programming",
+    badge: "Programming",
+    subtitle: "Dedicated intelligence for software development",
+    tagline: "Developer Mode",
+    advanced: true,
+    capabilities: [
+      "Software architecture",
+      "Code generation",
+      "Debugging and troubleshooting",
+      "Code review and refactoring",
+      "Testing and quality",
+      "API and database development",
+      "Performance and security",
+      "Technical documentation",
+    ],
+    cards: [
+      {
+        title: "Build software",
+        description: "Design and implement a feature",
+        icon: "code",
+        prompt: "Help me design and implement a software feature. Ask for the missing requirements, then provide a practical plan and clean code.",
+      },
+      {
+        title: "Debug code",
+        description: "Find the root cause and fix it",
+        icon: "bug",
+        prompt: "Review this code, identify the root cause of the bug, and provide a corrected implementation with an explanation.",
+      },
+      {
+        title: "Code review",
+        description: "Improve quality, security and performance",
+        icon: "chart",
+        prompt: "Perform a thorough code review. Identify correctness, security, performance and maintainability issues, then suggest fixes.",
+      },
+      {
+        title: "Create tests",
+        description: "Build reliable automated tests",
+        icon: "file",
+        prompt: "Create a focused automated test suite for this code, covering normal cases, edge cases and failure conditions.",
+      },
+    ],
+    examples: [
+      "Design a scalable REST API with authentication and database schema",
+      "Refactor this component and remove unnecessary re-renders",
+      "Explain this error and give me a minimal corrected implementation",
+    ],
+    supportsImages: false,
+    supportsFiles: true,
+    supportsFileCreation: true,
+  },
   "5.0": {
     id: "5.0",
     name: "Star-AI 5.0 Beta",
@@ -376,7 +428,7 @@ const ALL_VERSION_CATALOG: VersionCatalogEntry[] = [
     subtitle: "Futuristic developer / code",
     theme: "developer",
     swatch: ["oklch(0.8 0.19 150)", "oklch(0.72 0.13 205)"],
-    enabled: false,
+    enabled: IS_LITE_PLUS_EDITION,
   },
   {
     id: "5.5",
@@ -411,7 +463,7 @@ export function isVersionUnlocked(id: StarVersionId): boolean {
 
 /** Only unlocked ids that the chat runtime actually supports today. */
 export function isRuntimeVersion(id: StarVersionId): id is StarVersion {
-  return (id === "2.0" || id === "3.0" || id === "4.0" || id === "5.0") && isVersionUnlocked(id);
+  return (id === "2.0" || id === "3.0" || id === "4.0" || id === "5.0" || id === "programming") && isVersionUnlocked(id);
 }
 
 /** Display label for a version id, e.g. "Star-AI 6.2". */

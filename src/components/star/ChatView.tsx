@@ -180,7 +180,7 @@ export function ChatView({ onOpenSidebar }: { onOpenSidebar: () => void }) {
         )}
       </div>
 
-      {active && active.messages.length > 0 && !offlineReadOnly && <AdBanner className="shrink-0" />}
+      {!offlineReadOnly && <AdBanner className="shrink-0" />}
       {offlineReadOnly ? (
         <div className="mx-4 mb-3 rounded-xl border border-border bg-secondary/60 px-4 py-3 text-center text-xs text-muted-foreground">
           {t("Offline mode — your saved conversations are available to view. Connect to the internet to send new messages.")}
