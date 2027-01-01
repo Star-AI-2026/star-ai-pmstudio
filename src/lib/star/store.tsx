@@ -199,7 +199,7 @@ export function StarProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     void window.starDesktop.getHardwareInfo().then((info) => {
       if (cancelled) return;
-      const detectedCeleron = /\\bCeleron\\b/i.test(String(info.cpuName || ""));
+      const detectedCeleron = /\bCeleron\b/i.test(String(info.cpuName || ""));
       setIsCeleron(detectedCeleron);
       setSettings((current) => ({
         ...current,
