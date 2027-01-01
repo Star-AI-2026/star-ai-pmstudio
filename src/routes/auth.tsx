@@ -70,18 +70,43 @@ function AuthScreen() {
       toast.error("Enter your email and password.");
       return;
     }
+
     setBusy(true);
-    const { error } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
-    setBusy(false);
-    if (error) {
-      toast.error("Incorrect email or password.");
-      return;
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (error) {
+        const message = String(error.message || "");
+        const networkFailure =
+          error.name === "AuthRetryableFetchError" ||
+          error.status === 0 ||
+          /fetch|network|timeout|failed to load/i.test(message);
+        console.error("[Star-AI] Password sign-in failed:", {
+          name: error.name,
+          status: error.status,
+          code: error.code,
+          message,
+        });
+        toast.error(
+          networkFailure
+            ? "Could not connect to the sign-in service. Check your internet connection and try again."
+            : /invalid login credentials/i.test(message)
+              ? "Incorrect email or password."
+              : message || "Sign-in failed. Please try again.",
+        );
+        return;
+      }
+
+      toast.success("Welcome back!");
+      void navigate({ to: "/", replace: true });
+    } catch (error) {
+      console.error("[Star-AI] Password sign-in request could not complete:", error);
+      toast.error("Could not reach the sign-in service. Check your internet connection and try again.");
+    } finally {
+      setBusy(false);
     }
-    toast.success("Welcome back!");
-    void navigate({ to: "/", replace: true });
   };
 
   const signUp = async (e: FormEvent) => {
