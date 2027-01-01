@@ -181,7 +181,8 @@ export function StarProvider({ children }: { children: ReactNode }) {
       ...data.settings,
       uiLanguage: accountLanguage,
       localAI: IS_LITE_EDITION ? false : data.settings.localAI,
-      blur: initialBlur,
+      // Keep Blur off until CPU detection completes; Celeron devices must never flash it on.
+      blur: IS_LITE_PLUS_EDITION ? false : initialBlur,
       liquidGlass: IS_LITE_PLUS_EDITION || !initialBlur ? false : data.settings.liquidGlass,
       liquidGlassStyle: IS_LITE_EDITION ? "old" : data.settings.liquidGlassStyle === "new" ? "new" : "old",
       version: safeVersion as StarVersion,
@@ -198,7 +199,7 @@ export function StarProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     void window.starDesktop.getHardwareInfo().then((info) => {
       if (cancelled) return;
-      const detectedCeleron = /celeron/i.test(info.cpuName || "");
+      const detectedCeleron = /\\bCeleron\\b/i.test(String(info.cpuName || ""));
       setIsCeleron(detectedCeleron);
       setSettings((current) => ({
         ...current,
